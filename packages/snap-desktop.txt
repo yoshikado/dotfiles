@@ -1,0 +1,4 @@
+# Snaps installed only on desktop machines (is_desktop = true).
+code --classic
+obsidian --classic
+slack

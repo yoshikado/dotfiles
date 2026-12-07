@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Installs Ubuntu packages from packages/*.txt, plus a few tools that are not
+# packaged. Safe to re-run: everything already installed is skipped.
+# chezmoi re-runs this script whenever a package list changes:
+{{- $pkg := joinPath .chezmoi.workingTree "packages" }}
+# apt.txt          {{ joinPath $pkg "apt.txt" | include | sha256sum }}
+# apt-desktop.txt  {{ joinPath $pkg "apt-desktop.txt" | include | sha256sum }}
+# snap.txt         {{ joinPath $pkg "snap.txt" | include | sha256sum }}
+# snap-desktop.txt {{ joinPath $pkg "snap-desktop.txt" | include | sha256sum }}
+
+set -euo pipefail
+
+pkg_dir={{ $pkg | quote }}
+is_desktop={{ .is_desktop }}
+
+# Print a package list without comments and blank lines.
+read_list() {
+  grep -v -E '^[[:space:]]*(#|$)' "$1" || true
+}
+
+install_snaps() {
+  local name opts
+  while read -r name opts; do
+    if snap list "$name" >/dev/null 2>&1; then
+      continue
+    fi
+    echo "Installing snap: $name $opts"
+    # shellcheck disable=SC2086 # opts are intentionally split into words
+    sudo snap install "$name" $opts
+  done < <(read_list "$1")
+}
+
+# shellcheck disable=SC1091
+. /etc/os-release
+
+# --- APT packages ---
+echo "Updating package lists and upgrading system..."
+sudo apt-get update
+sudo apt-get upgrade -y
+
+echo "Installing APT packages..."
+# shellcheck disable=SC2046 # one word per package
+sudo apt-get install -y $(read_list "$pkg_dir/apt.txt")
+
+# --- Third-party APT repositories (Syncthing, Tailscale) ---
+if [ ! -f /usr/share/keyrings/syncthing-archive-keyring.gpg ]; then
+  curl -fsSL https://syncthing.net/release-key.gpg |
+    sudo tee /usr/share/keyrings/syncthing-archive-keyring.gpg >/dev/null
+  echo "deb [signed-by=/usr/share/keyrings/syncthing-archive-keyring.gpg] https://apt.syncthing.net/ syncthing stable" |
+    sudo tee /etc/apt/sources.list.d/syncthing.list >/dev/null
+fi
+if [ ! -f /usr/share/keyrings/tailscale-archive-keyring.gpg ]; then
+  curl -fsSL "https://pkgs.tailscale.com/stable/ubuntu/${VERSION_CODENAME}.noarmor.gpg" |
+    sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+  curl -fsSL "https://pkgs.tailscale.com/stable/ubuntu/${VERSION_CODENAME}.tailscale-keyring.list" |
+    sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
+fi
+echo "Installing packages from third-party repositories..."
+sudo apt-get update
+sudo apt-get install -y syncthing tailscale
+
+# Start Syncthing for this user (no-op if already enabled and running)
+sudo systemctl enable --now "syncthing@${USER}.service"
+
+# --- Snaps ---
+echo "Installing snaps..."
+install_snaps "$pkg_dir/snap.txt"
+
+# --- Go tools ---
+export PATH="$PATH:/snap/bin:$HOME/go/bin"
+if ! command -v ghq >/dev/null 2>&1; then
+  echo "Installing ghq..."
+  go install github.com/x-motemen/ghq@latest
+fi
+
+# --- Tools installed outside the package manager ---
+if ! command -v starship >/dev/null 2>&1; then
+  echo "Installing starship..."
+  curl -fsSL https://starship.rs/install.sh | sh -s -- -y
+fi
+
+if ! command -v aws >/dev/null 2>&1; then
+  echo "Installing AWS CLI..."
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/awscliv2.zip" "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip"
+  unzip -q "$tmp/awscliv2.zip" -d "$tmp"
+  sudo "$tmp/aws/install" --bin-dir /usr/local/bin --install-dir /usr/local/aws-cli
+  rm -rf "$tmp"
+fi
+
+# fzf from git (newer than Ubuntu's package). --no-update-rc: chezmoi owns
+# ~/.zshrc, which already sources ~/.fzf.zsh.
+if [ ! -d "$HOME/.fzf" ]; then
+  git clone --depth 1 https://github.com/junegunn/fzf.git "$HOME/.fzf"
+fi
+"$HOME/.fzf/install" --key-bindings --completion --no-update-rc --no-bash --no-fish
+
+# --- Desktop only ---
+if [ "$is_desktop" = true ]; then
+  echo "Installing desktop packages..."
+  # shellcheck disable=SC2046 # one word per package
+  sudo apt-get install -y $(read_list "$pkg_dir/apt-desktop.txt")
+  install_snaps "$pkg_dir/snap-desktop.txt"
+
+  if ! dpkg -s google-chrome-stable >/dev/null 2>&1 && [ "$(dpkg --print-architecture)" = amd64 ]; then
+    echo "Installing Google Chrome..."
+    tmp="$(mktemp -d)"
+    curl -fsSL -o "$tmp/chrome.deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    sudo apt-get install -y "$tmp/chrome.deb"
+    rm -rf "$tmp"
+  fi
+fi
+
+# --- Clean-up ---
+sudo apt-get autoremove -y
+echo "Linux packages: done."

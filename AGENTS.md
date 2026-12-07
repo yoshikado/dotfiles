@@ -21,12 +21,12 @@ This repo is being migrated from Ubuntu-only bash scripts to
 - Done: macOS packages (`packages/Brewfile`, installed by
   `home/.chezmoiscripts/darwin/run_onchange_before_10-install-packages.sh.tmpl`
   without upgrading anything already installed).
-- Not done: Linux and Windows packages (apt, winget), and Windows configs
-  (PowerShell profile, Windows Terminal).
-- Legacy, Ubuntu-only files, to be replaced by `home/.chezmoiscripts/linux/`
-  and then deleted: `configure_ubuntu.sh`, `ubuntu_install_packages.sh`,
-  `_install-nerd-font.sh`, `files/.profile`. **`configure_ubuntu.sh` no longer
-  works** because the dotfiles it symlinked have moved to `home/`.
+- Done, **not yet tested on Ubuntu**: Linux setup in
+  `home/.chezmoiscripts/linux/` (apt/snap packages from `packages/*.txt`,
+  Syncthing and Tailscale repos, GNOME/fcitx5 settings, Nerd Fonts, vim and
+  tmux plugins, zsh as login shell). Desktop-only parts are gated on
+  `.is_desktop`, which `chezmoi init` asks for on Linux.
+- Not done: Windows (winget packages, PowerShell profile, Windows Terminal).
 - When you migrate a file, move it with `git mv` in the same change so that
   git history follows it.
 - Update this section as the migration progresses.
@@ -38,7 +38,7 @@ as this one, `README.md`, `LICENSE` and `packages/` are never copied into `~`.
 
 ```
 .chezmoiroot                   # "home"
-packages/                      # Brewfile (macOS), winget.json (Windows), apt.txt (Ubuntu)
+packages/                      # Brewfile (macOS); apt*.txt, snap*.txt (Ubuntu); winget.json (Windows)
 home/
   .chezmoi.toml.tmpl           # per-machine prompts: name, email, signing_key, is_work_machine
   .chezmoiignore               # decides which files go to which OS
@@ -51,7 +51,8 @@ home/
 ```
 
 Template data available in every template: `.name`, `.email`, `.signing_key`
-(may be empty, which turns off commit signing) and `.is_work_machine`.
+(may be empty, which turns off commit signing), `.is_work_machine` and
+`.is_desktop` (always true on macOS and Windows).
 
 chezmoi naming rules: `dot_` becomes `.`, `private_` sets 0600/0700 permissions,
 `executable_` sets the executable bit, `.tmpl` means a Go template, and

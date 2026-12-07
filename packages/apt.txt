@@ -1,0 +1,20 @@
+# Ubuntu packages from the default archive, installed on every Linux machine.
+# One package per line; lines starting with # are ignored.
+build-essential
+curl
+git
+vim
+zsh
+jq
+unzip
+devscripts
+ipcalc
+ripgrep
+sshuttle
+tmux
+# Clipboard for tmux copy mode (used by .tmux.conf on Linux)
+xclip
+virtualenv
+lm-sensors
+bat
+blueman

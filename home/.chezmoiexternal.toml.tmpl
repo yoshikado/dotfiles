@@ -34,3 +34,15 @@
   clone.args = ["--depth", "1"]
   pull.args = ["--ff-only"]
 {{- end }}
+
+{{ if and (eq .chezmoi.os "linux") .is_desktop -}}
+# Nerd Fonts (on macOS the font comes from the Brewfile)
+{{- $nerdFontsVersion := "3.4.0" }}
+{{- range list "JetBrainsMono" "Meslo" "Hack" "SpaceMono" "UbuntuMono" "UbuntuSans" }}
+[".local/share/fonts/NerdFonts/{{ . }}"]
+  type = "archive"
+  url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ $nerdFontsVersion }}/{{ . }}.tar.xz"
+  exact = true
+  include = ["*.ttf", "*.otf"]
+{{- end }}
+{{- end }}

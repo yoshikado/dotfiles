@@ -9,6 +9,13 @@
 {{ if eq .chezmoi.os "linux" }}
 # Ghostty is used on macOS only; Linux uses tmux.
 .config/ghostty
+# Homebrew setup is macOS only (an empty template would delete the file).
+.zprofile
+{{ end }}
+
+{{ if not (and (eq .chezmoi.os "linux") .is_desktop) }}
+# fcitx input method settings: Linux desktops only.
+.config/environment.d
 {{ end }}
 
 {{ if eq .chezmoi.os "windows" }}

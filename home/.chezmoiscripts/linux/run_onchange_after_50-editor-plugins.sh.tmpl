@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Install vim plugins (vim-plug) and tmux plugins (tpm).
+# Re-runs when .vimrc or .tmux.conf changes:
+# .vimrc     {{ include "dot_vimrc" | sha256sum }}
+# .tmux.conf {{ include "dot_tmux.conf.tmpl" | sha256sum }}
+
+set -euo pipefail
+
+echo "Installing vim plugins..."
+vim -E -s -u "$HOME/.vimrc" +'PlugInstall --sync' +qall </dev/null || true
+
+if [ -x "$HOME/.tmux/plugins/tpm/bin/install_plugins" ]; then
+  echo "Installing tmux plugins..."
+  # tpm reads the plugin list from a running tmux server. Use a throwaway
+  # server on its own socket so the user's tmux sessions are not touched.
+  tmux_tmp="$(mktemp -d)"
+  export TMUX_TMPDIR="$tmux_tmp"
+  unset TMUX
+  tmux new-session -d -s tpm-install
+  "$HOME/.tmux/plugins/tpm/bin/install_plugins" || echo "tpm: plugin install failed; press prefix + I inside tmux."
+  tmux kill-server 2>/dev/null || true
+  rm -rf "$tmux_tmp"
+fi

@@ -1,0 +1,22 @@
+{{- if .is_desktop -}}
+#!/usr/bin/env bash
+# GNOME desktop settings: Japanese input with fcitx5 and a plain black
+# background. Re-runs when this script changes.
+
+set -euo pipefail
+
+# --- Japanese input (fcitx5 + mozc) ---
+# Environment variables for apps live in ~/.config/environment.d/fcitx.conf.
+im-config -n fcitx5
+gsettings set org.gnome.settings-daemon.plugins.xsettings overrides "{'Gtk/IMModule':<'fcitx'>}"
+mkdir -p "$HOME/.config/autostart"
+if [ -f /usr/share/applications/org.fcitx.Fcitx5.desktop ]; then
+  cp /usr/share/applications/org.fcitx.Fcitx5.desktop "$HOME/.config/autostart/"
+fi
+
+# --- Background ---
+gsettings set org.gnome.desktop.background picture-options 'none'
+gsettings set org.gnome.desktop.background primary-color '#000000'
+
+echo "Desktop settings: done."
+{{ end -}}

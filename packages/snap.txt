@@ -1,0 +1,4 @@
+# Snaps installed on every Linux machine: <name> [snap install options]
+glow
+terraform --classic
+go --classic

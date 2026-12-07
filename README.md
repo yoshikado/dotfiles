@@ -3,8 +3,8 @@
 Personal dotfiles for macOS, Linux (Ubuntu) and Windows, managed with
 [chezmoi](https://www.chezmoi.io).
 
-> Migration in progress: dotfiles are done; package installation and Windows
-> configs are still to come. See `AGENTS.md` for the current state.
+> Migration in progress: macOS is done, Ubuntu is written but untested, and
+> Windows is still to come. See `AGENTS.md` for the current state.
 
 ## Set up a machine
 
@@ -45,5 +45,5 @@ chezmoi re-add          # copy changes made directly in ~ back into the repo (no
 - `home/`: everything chezmoi manages (see `.chezmoiroot`). `dot_zshrc.tmpl`
   becomes `~/.zshrc`; `.tmpl` files can differ per OS.
 - `AGENTS.md`: instructions for AI coding agents (Claude Code, Antigravity).
-- `configure_ubuntu.sh`, `ubuntu_install_packages.sh`: legacy Ubuntu scripts,
-  to be replaced.
+- `packages/`: package lists per OS (`Brewfile` for macOS, `apt*.txt` and
+  `snap*.txt` for Ubuntu), installed by the scripts in `home/.chezmoiscripts/`.

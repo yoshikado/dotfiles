@@ -1,0 +1,7 @@
+# Ubuntu packages installed only on desktop machines (is_desktop = true).
+gnome-tweaks
+gnome-shell-extensions
+gnome-shell-extension-manager
+fcitx5
+fcitx5-mozc
+fcitx5-config-qt

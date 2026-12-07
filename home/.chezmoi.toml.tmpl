@@ -4,6 +4,10 @@
 {{- $email := promptStringOnce . "email" "Email address for git commits" -}}
 {{- $signingKey := promptStringOnce . "signing_key" "SSH public key for signing git commits (leave empty to disable signing)" -}}
 {{- $isWork := promptBoolOnce . "is_work_machine" "Is this a work machine (true/false)" -}}
+{{- $isDesktop := true -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $isDesktop = promptBoolOnce . "is_desktop" "Is this a desktop with a GUI (false for servers) (true/false)" -}}
+{{- end -}}
 
 # The repo can be cloned anywhere; point chezmoi at its root (the folder
 # holding .chezmoiroot), not at home/.
@@ -14,3 +18,4 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
   email = {{ $email | quote }}
   signing_key = {{ $signingKey | quote }}
   is_work_machine = {{ $isWork }}
+  is_desktop = {{ $isDesktop }}
