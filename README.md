@@ -3,8 +3,8 @@
 Personal dotfiles for macOS, Linux (Ubuntu) and Windows, managed with
 [chezmoi](https://www.chezmoi.io).
 
-> Migration in progress: macOS is done, Ubuntu is written but untested, and
-> Windows is still to come. See `AGENTS.md` for the current state.
+> Migration in progress: macOS is done; Ubuntu and Windows are written but
+> untested. See `AGENTS.md` for the current state.
 
 ## Set up a machine
 
@@ -30,6 +30,17 @@ chezmoi diff     # see what would change in your home folder
 chezmoi apply    # write the files
 ```
 
+### Windows notes
+
+- Run the commands above in PowerShell. chezmoi runs its own setup scripts
+  with `-ExecutionPolicy Bypass`, but PowerShell only loads your profile if
+  local scripts are allowed:
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+- winget comes with "App Installer" from the Microsoft Store. Update it first
+  if `winget` is missing.
+- In Windows Terminal, pick the new "PowerShell (dotfiles)" profile, or make it
+  the default in Settings.
+
 ## Everyday use
 
 ```sh
@@ -46,4 +57,5 @@ chezmoi re-add          # copy changes made directly in ~ back into the repo (no
   becomes `~/.zshrc`; `.tmpl` files can differ per OS.
 - `AGENTS.md`: instructions for AI coding agents (Claude Code, Antigravity).
 - `packages/`: package lists per OS (`Brewfile` for macOS, `apt*.txt` and
-  `snap*.txt` for Ubuntu), installed by the scripts in `home/.chezmoiscripts/`.
+  `snap*.txt` for Ubuntu, `winget.txt` for Windows), installed by the scripts
+  in `home/.chezmoiscripts/`.

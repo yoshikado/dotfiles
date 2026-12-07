@@ -30,6 +30,12 @@
 .config/ghostty
 {{ end }}
 
+{{ if ne .chezmoi.os "windows" }}
+# PowerShell profile and Windows Terminal settings: Windows only.
+.config/powershell
+AppData
+{{ end }}
+
 # Each OS runs only its own setup scripts.
 {{ if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/darwin/**

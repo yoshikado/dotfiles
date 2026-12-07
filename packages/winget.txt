@@ -1,0 +1,33 @@
+# Windows packages, installed by winget (one package ID per line).
+# Find IDs with `winget search <name>`. Lines starting with # are ignored.
+
+# --- Shell and core tools ---
+Microsoft.PowerShell
+Microsoft.WindowsTerminal
+Git.Git
+twpayne.chezmoi
+vim.vim
+
+# --- Same command-line tools as the macOS Brewfile ---
+sharkdp.bat
+aristocratos.btop4win
+eza-community.eza
+sharkdp.fd
+junegunn.fzf
+GitHub.cli
+x-motemen.ghq
+charmbracelet.glow
+jqlang.jq
+Kubernetes.kind
+Kubernetes.kubectl
+RedHat.Podman
+BurntSushi.ripgrep.MSVC
+Starship.Starship
+astral-sh.uv
+ajeetdsouza.zoxide
+jdx.mise
+
+# --- Apps and fonts ---
+Microsoft.AzureCLI
+DEVCOM.JetBrainsMonoNerdFont
+Microsoft.VisualStudioCode

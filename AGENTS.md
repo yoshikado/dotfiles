@@ -26,7 +26,13 @@ This repo is being migrated from Ubuntu-only bash scripts to
   Syncthing and Tailscale repos, GNOME/fcitx5 settings, Nerd Fonts, vim and
   tmux plugins, zsh as login shell). Desktop-only parts are gated on
   `.is_desktop`, which `chezmoi init` asks for on Linux.
-- Not done: Windows (winget packages, PowerShell profile, Windows Terminal).
+- Done, **not yet tested on Windows**: winget packages from
+  `packages/winget.txt`, a shared PowerShell profile in
+  `home/dot_config/powershell/profile.ps1` (loaded from the Documents profiles
+  by a script, because OneDrive may redirect Documents), and a Windows
+  Terminal profile and color scheme added as a JSON fragment (it does not
+  overwrite the user's `settings.json`).
+- Not done: vim on Windows (`.vimrc` is skipped there for now).
 - When you migrate a file, move it with `git mv` in the same change so that
   git history follows it.
 - Update this section as the migration progresses.
@@ -38,14 +44,15 @@ as this one, `README.md`, `LICENSE` and `packages/` are never copied into `~`.
 
 ```
 .chezmoiroot                   # "home"
-packages/                      # Brewfile (macOS); apt*.txt, snap*.txt (Ubuntu); winget.json (Windows)
+packages/                      # Brewfile (macOS); apt*.txt, snap*.txt (Ubuntu); winget.txt (Windows)
 home/
   .chezmoi.toml.tmpl           # per-machine prompts: name, email, signing_key, is_work_machine
   .chezmoiignore               # decides which files go to which OS
   .chezmoiexternal.toml.tmpl   # external downloads: vim-plug, tpm, zsh plugins (Linux)
   dot_*                        # files that become ~/.*  (add .tmpl if templated)
   dot_config/                  # becomes ~/.config/
-  Documents/PowerShell/        # Windows PowerShell profile
+  dot_config/powershell/        # shared PowerShell profile (Windows)
+  AppData/                     # Windows-only files, e.g. Windows Terminal fragment
   .chezmoiscripts/{darwin,linux,windows}/   # run_once_ / run_onchange_ scripts;
                                             # .chezmoiignore limits each folder to its OS
 ```
@@ -112,8 +119,10 @@ chezmoi naming rules: `dot_` becomes `.`, `private_` sets 0600/0700 permissions,
   variable, and pass `shellcheck`. Use `|| true`, not `| true`.
 - Bash must run on macOS's default bash 3.2 and BSD tools. Avoid GNU-only flags
   such as `sed -i` without a suffix argument and `readlink -f`.
-- Windows: write PowerShell 7 scripts (`.ps1`), not batch files. Do not assume
-  bash exists on Windows.
+- Windows: write PowerShell scripts (`.ps1`), not batch files, and do not
+  assume bash exists. Setup scripts in `.chezmoiscripts/windows/` must run on
+  Windows PowerShell 5.1, because PowerShell 7 is not installed yet on a fresh
+  machine. The shared profile must work in both 5.1 and 7.
 - Number scripts (`10-packages`, `20-fonts`, ...) when their order matters.
 
 ## Validating changes

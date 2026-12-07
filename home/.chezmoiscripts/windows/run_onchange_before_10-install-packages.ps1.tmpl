@@ -1,0 +1,35 @@
+# Installs the packages in packages/winget.txt that are not installed yet.
+# Never upgrades anything: upgrades stay a manual `winget upgrade`.
+# Written for Windows PowerShell 5.1, which is all a fresh Windows has.
+# chezmoi re-runs this script whenever the list changes:
+# winget.txt sha256: {{ joinPath .chezmoi.workingTree "packages" "winget.txt" | include | sha256sum }}
+
+$listFile = '{{ joinPath .chezmoi.workingTree "packages" "winget.txt" }}'
+
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    throw "winget was not found. Install or update 'App Installer' from the Microsoft Store, then run 'chezmoi apply' again."
+}
+
+$ids = Get-Content -Path $listFile |
+    Where-Object { $_ -notmatch '^\s*(#|$)' } |
+    ForEach-Object { $_.Trim() }
+
+$failed = @()
+foreach ($id in $ids) {
+    # `winget list` exits with 0 only when the package is installed.
+    winget list --id $id --exact --accept-source-agreements | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        continue
+    }
+    Write-Host "Installing $id..."
+    winget install --id $id --exact --silent --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) {
+        $failed += $id
+    }
+}
+
+if ($failed.Count -gt 0) {
+    Write-Warning ("winget could not install: " + ($failed -join ', '))
+    exit 1
+}
+Write-Host "Windows packages: all installed. Open a new terminal to pick up PATH changes."

@@ -19,3 +19,11 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
   signing_key = {{ $signingKey | quote }}
   is_work_machine = {{ $isWork }}
   is_desktop = {{ $isDesktop }}
+{{- if eq .chezmoi.os "windows" }}
+
+# Run setup scripts with Windows PowerShell 5.1 (always present) and bypass the
+# execution policy for these scripts only; the system policy is not changed.
+[interpreters.ps1]
+  command = "powershell"
+  args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+{{- end }}
