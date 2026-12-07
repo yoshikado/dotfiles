@@ -4,11 +4,16 @@
 # Set the default editor for command-line tools (like git)
 export EDITOR='vim'
 export VISUAL='vim'
+export PATH="$HOME/.local/bin:$PATH"
+{{- if eq .chezmoi.os "linux" }}
 export PATH=$PATH:/$HOME/go/bin
 # Use ~~ as the trigger sequence instead of the default **
 export FZF_COMPLETION_TRIGGER='~~'
 # Use bitwarden ssh agent
 export SSH_AUTH_SOCK=$HOME/snap/bitwarden/current/.bitwarden-ssh-agent.sock
+{{- end }}
+# export ZSH_HIGHLIGHT_HIGHLIGHTERS_DIR=/opt/homebrew/share/zsh-syntax-highlighting/highlighters
+
 
 # --- History ---
 # Set the history file
@@ -40,14 +45,31 @@ alias gl='git log --oneline --graph --decorate'
 alias gdiff='git diff --no-index'
 
 # System shortcuts
-alias update='sudo apt update && sudo apt upgrade -y'
 alias ls='ls --color=auto' # Enable color
 alias ll='ls -alF'         # List all files in detail
 alias la='ls -A'           # List all files including hidden
-alias canonicalvpn="cd $HOME/config/keys/vpn/canonical;sudo openvpn us-yoshikadokawa.conf"
-alias canonicalukvpn="cd $HOME/config/keys/vpn/canonical;sudo openvpn uk-yoshikadokawa@2.conf"
+{{- if eq .chezmoi.os "darwin" }}
+alias cat="bat"
+alias grep="rg"
+alias find="fd"
+alias top="btop"
+{{- else if eq .chezmoi.os "linux" }}
+alias update='sudo apt update && sudo apt upgrade -y'
+{{- end }}
 
-# --- Functions ---
+# fzf
+function _fzf_cd_ghq() {
+  FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS} --reverse --height=50%"
+  local root="$(ghq root)"
+  local repo="$(ghq list | fzf --preview="ls -AF --color=always ${root}/{1}")"
+  local dir="${root}/${repo}"
+  [ -n "${dir}" ] && cd "${dir}"
+  zle accept-line
+  zle reset-prompt
+}
+zle -N _fzf_cd_ghq
+{{- if eq .chezmoi.os "linux" }}
+
 # Create a directory and cd into it immediately
 mkcd() {
   mkdir -p "$1" && cd "$1"
@@ -67,46 +89,27 @@ function command_not_found_handler() {
   fi
 }
 
-function _fzf_cd_ghq() {
-  FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS} --reverse --height=50%"
-  local root="$(ghq root)"
-  local repo="$(ghq list | fzf --preview="ls -AF --color=always ${root}/{1}")"
-  local dir="${root}/${repo}"
-  [ -n "${dir}" ] && cd "${dir}"
-  zle accept-line
-  zle reset-prompt
-}
-zle -N _fzf_cd_ghq
-
-prj_clone() {
-  # Clones a single branch from the cpe-deploymentes repository.
-  # Usage: prj_clone <BRANCH_NAME>
-  git clone --single-branch -b "$1" git+ssh://git.launchpad.net/cpe-deployments $HOME/ghq/deployments/"$1"
-}
-
-# --- Enable plugins ---
-plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
+{{- end }}
 
 # --- Key bindings ---
-# explicitly set emacs keybindings (as EDITOR=vim sets back to vim mode)
-bindkey -e
 bindkey "^g" _fzf_cd_ghq
-bindkey "^[[1;5C" forward-word
-bindkey "^[[1;5D" backward-word
-
-# --- Prompt Customization ---
-# For a modern, powerful prompt, many people use tools like Starship or Powerlevel10k.
-# To use Starship, you'd add this to the end of your .zshrc:
-eval "$(starship init zsh)"
 
 # --- Sourcing Other Files ---
-# For better organization, you can split your config into multiple files
-# and load them here.
+{{- if eq .chezmoi.os "darwin" }}
+source <(fzf --zsh)
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{- else if eq .chezmoi.os "linux" }}
 source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
 source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+{{- end }}
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/yoshi.kadokawa@canonical.com/.local/bin:$PATH"
-export PATH="/home/yoshi.kadokawa@canonical.com/.terragrunt/bin:$PATH"
+# --- Prompt Customization ---
+{{- if eq .chezmoi.os "darwin" }}
+eval "$(zoxide init zsh)"
+{{- end }}
+eval "$(starship init zsh)"
+{{- if eq .chezmoi.os "darwin" }}
+eval "$({{ .chezmoi.homeDir }}/.local/bin/mise activate zsh)"
+{{- end }}

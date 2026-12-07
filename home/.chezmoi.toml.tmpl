@@ -1,0 +1,16 @@
+{{- /* Asked once per machine by `chezmoi init`; answers are kept in
+       ~/.config/chezmoi/chezmoi.toml and never committed to this repo. */ -}}
+{{- $name := promptStringOnce . "name" "Full name for git commits" -}}
+{{- $email := promptStringOnce . "email" "Email address for git commits" -}}
+{{- $signingKey := promptStringOnce . "signing_key" "SSH public key for signing git commits (leave empty to disable signing)" -}}
+{{- $isWork := promptBoolOnce . "is_work_machine" "Is this a work machine (true/false)" -}}
+
+# The repo can be cloned anywhere; point chezmoi at its root (the folder
+# holding .chezmoiroot), not at home/.
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+[data]
+  name = {{ $name | quote }}
+  email = {{ $email | quote }}
+  signing_key = {{ $signingKey | quote }}
+  is_work_machine = {{ $isWork }}

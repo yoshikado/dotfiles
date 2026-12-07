@@ -1,0 +1,132 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code, Google Antigravity, and others)
+working in this repository.
+
+## Purpose
+
+Personal dotfiles that set up a development environment with one command on:
+
+- **macOS** (primary machine)
+- **Windows**, native and without WSL
+- **Ubuntu Linux** (legacy, still supported)
+
+## Current state
+
+This repo is being migrated from Ubuntu-only bash scripts to
+[chezmoi](https://www.chezmoi.io).
+
+- Done: dotfiles (`.zshrc`, `.zprofile`, `.gitconfig`, `.vimrc`, `.tmux.conf`,
+  Ghostty config) are chezmoi templates under `home/`.
+- Not done: package installation (Brewfile, winget, apt), fonts, and Windows
+  configs (PowerShell profile, Windows Terminal).
+- Legacy, Ubuntu-only files, to be replaced by `home/.chezmoiscripts/linux/`
+  and then deleted: `configure_ubuntu.sh`, `ubuntu_install_packages.sh`,
+  `_install-nerd-font.sh`, `files/.profile`. **`configure_ubuntu.sh` no longer
+  works** because the dotfiles it symlinked have moved to `home/`.
+- When you migrate a file, move it with `git mv` in the same change so that
+  git history follows it.
+- Update this section as the migration progresses.
+
+## Layout (chezmoi)
+
+`.chezmoiroot` contains `home`, so chezmoi reads only `home/`. Repo files such
+as this one, `README.md`, `LICENSE` and `packages/` are never copied into `~`.
+
+```
+.chezmoiroot                   # "home"
+packages/                      # Brewfile (macOS), winget.json (Windows), apt.txt (Ubuntu)
+home/
+  .chezmoi.toml.tmpl           # per-machine prompts: name, email, signing_key, is_work_machine
+  .chezmoiignore               # decides which files go to which OS
+  .chezmoiexternal.toml.tmpl   # external downloads: vim-plug, tpm, zsh plugins (Linux)
+  dot_*                        # files that become ~/.*  (add .tmpl if templated)
+  dot_config/                  # becomes ~/.config/
+  Documents/PowerShell/        # Windows PowerShell profile
+  .chezmoiscripts/{darwin,linux,windows}/   # run_once_ / run_onchange_ scripts
+```
+
+Template data available in every template: `.name`, `.email`, `.signing_key`
+(may be empty, which turns off commit signing) and `.is_work_machine`.
+
+chezmoi naming rules: `dot_` becomes `.`, `private_` sets 0600/0700 permissions,
+`executable_` sets the executable bit, `.tmpl` means a Go template, and
+`run_onchange_` scripts re-run whenever their rendered content changes.
+
+## Rules
+
+### Safety
+
+- **Never run `chezmoi apply`, `chezmoi init --apply`, or any install script
+  without the user's explicit approval.** They change the real home directory
+  and system packages. To preview, use `chezmoi diff` or
+  `chezmoi apply --dry-run --verbose`.
+- Do not edit files in `~` directly. Edit the source files in this repo.
+- **The live config on the user's machine is the source of truth.** On that
+  machine, templates must render byte-for-byte to the existing files, so
+  `chezmoi diff` is empty. Never change a setting the user already has. When
+  the repo has something the live config lacks (or the other way round), show
+  the user the diff and let them decide whether to merge or delete it. Never
+  delete repo content on your own.
+- Never commit secrets: SSH keys, AWS credentials, VPN configs, tokens, or
+  work-internal hostnames. Get secrets at apply time through chezmoi's
+  Bitwarden integration (`bitwarden`, `bitwardenFields`), or leave them out of
+  the repo.
+- Never overwrite or move `~/.ssh`, `~/.aws` or similar folders as part of
+  setup.
+
+### Cross-platform
+
+- Shared files must not contain OS-specific paths or commands. Put those behind
+  template conditionals:
+  `{{ if eq .chezmoi.os "darwin" }}…{{ else if eq .chezmoi.os "linux" }}…{{ end }}`
+  (Windows is `"windows"`).
+- Never hard-code a username, home path or email. Use `{{ .chezmoi.homeDir }}`,
+  `{{ .chezmoi.username }}`, or data from `.chezmoi.toml.tmpl`.
+- Keep work-specific settings (VPN aliases, internal repos, work git identity)
+  behind `{{ if .is_work_machine }}`.
+- Use `.chezmoiignore` to keep files off OSes where they don't apply (zsh and
+  tmux on Windows, the PowerShell profile on Unix).
+- Prefer tools that run on all three OSes: starship, fzf, ripgrep, bat, ghq,
+  git, vim/neovim.
+
+### Packages
+
+- Package lists live in `packages/`, one file per package manager. Add a package
+  by editing the list, not by adding commands to a script.
+- macOS uses Homebrew (`brew bundle --file=packages/Brewfile`).
+  Windows uses winget. Ubuntu uses apt, plus snap only when apt doesn't have
+  the package.
+- Avoid `curl | sh` installers when a package manager has the tool.
+
+### Scripts
+
+- Every script must be **idempotent**, meaning safe to run again: check before
+  you clone, create or install.
+- Bash: start with `#!/usr/bin/env bash` and `set -euo pipefail`, quote every
+  variable, and pass `shellcheck`. Use `|| true`, not `| true`.
+- Bash must run on macOS's default bash 3.2 and BSD tools. Avoid GNU-only flags
+  such as `sed -i` without a suffix argument and `readlink -f`.
+- Windows: write PowerShell 7 scripts (`.ps1`), not batch files. Do not assume
+  bash exists on Windows.
+- Number scripts (`10-packages`, `20-fonts`, ...) when their order matters.
+
+## Validating changes
+
+Run whichever of these apply before you say a change is done:
+
+```sh
+chezmoi doctor                                   # check the setup
+chezmoi diff                                     # what would change in ~
+chezmoi execute-template < home/dot_zshrc.tmpl   # render one template
+chezmoi apply --dry-run --verbose                # full preview, writes nothing
+shellcheck home/.chezmoiscripts/**/*.sh*         # lint bash (render templates first)
+```
+
+If a change affects an OS you can't test on, say so plainly.
+
+## Commits
+
+- Write short, imperative commit messages that describe the change
+  (for example "Add Brewfile for macOS packages", not "updates").
+- Commit or push only when the user asks.

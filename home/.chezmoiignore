@@ -1,0 +1,24 @@
+# Paths here are target paths (relative to ~), and this file is a template.
+
+{{ if eq .chezmoi.os "darwin" }}
+# tmux is Linux only.
+.tmux.conf
+.tmux
+{{ end }}
+
+{{ if eq .chezmoi.os "linux" }}
+# Ghostty is used on macOS only; Linux uses tmux.
+.config/ghostty
+{{ end }}
+
+{{ if eq .chezmoi.os "windows" }}
+# Unix-only shell, terminal and editor setup. Windows gets its own in step 4.
+.zshrc
+.zprofile
+.tmux.conf
+.tmux
+.vimrc
+.vim
+.zsh
+.config/ghostty
+{{ end }}

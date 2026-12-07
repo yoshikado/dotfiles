@@ -1,0 +1,44 @@
+[user]
+	email = {{ .email }}
+  name = {{ .name }}
+{{- if .signing_key }}
+	signingkey = {{ .signing_key }}
+{{- end }}
+
+[core]
+  editor = vim
+  autocrlf = input
+
+[init]
+  # Set the default branch name to "main" for new repositories
+  defaultBranch = main
+
+[alias]
+  # Very useful shortcuts
+  st = status
+  co = checkout
+  br = branch
+  unstage = reset HEAD --
+  # A prettier, more informative log
+  lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+{{- if eq .chezmoi.os "linux" }}
+
+[pull]
+  # Avoid creating merge commits for simple fast-forwards
+  ff = only
+
+{{- end }}
+{{- if .signing_key }}
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[gpg "ssh"]
+{{- if eq .chezmoi.os "darwin" }}
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+{{- else if eq .chezmoi.os "linux" }}
+	program = /opt/1Password/op-ssh-sign
+{{- else if eq .chezmoi.os "windows" }}
+	program = {{ joinPath .chezmoi.homeDir "AppData/Local/1Password/app/8/op-ssh-sign.exe" | replace "\\" "/" }}
+{{- end }}
+{{- end }}

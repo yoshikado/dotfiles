@@ -102,11 +102,33 @@ nnoremap <leader><space> :nohlsearch<CR>
 " and then press F2 again to turn paste mode off.
 set pastetoggle=<F2>
 
+" Yank/delete/put use the macOS clipboard (copies text without line numbers)
+set clipboard=unnamed
+
+" Let the mouse make Vim visual selections (hold Option to use the
+" terminal's own selection instead)
+set mouse=a
+
 " Faster window navigation
 nnoremap <C-h> <C-w>h
 nnoremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
+
+" Toggle NERDTree sidebar with Ctrl+n
+nnoremap <C-n> :NERDTreeToggle<CR>
+
+" Find current file inside NERDTree with Leader+f
+nnoremap <leader>f :NERDTreeFind<CR>
+
+" Fuzzy search files with Ctrl+p
+nnoremap <C-p> :Files<CR>
+
+" Fuzzy search open buffers with Leader+b
+nnoremap <leader>b :Buffers<CR>
+
+" Search text across project (requires ripgrep)
+nnoremap <leader>g :Rg<CR>
 
 " =============================================================================
 " Plugin Section using vim-plug
@@ -132,3 +154,10 @@ call plug#end()
 " Set the colorscheme after the plugin section
 colorscheme gruvbox
 set background=dark
+
+" Start NERDTree when Vim is started without file arguments.
+autocmd StdinReadPre * let s:std_in=1
+autocmd VimEnter * if argc() == 0 && !exists('s:std_in') | NERDTree | endif
+" Close the tab if NERDTree is the only window remaining in it.
+autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | call feedkeys(":quit\<CR>:\<BS>") | endif
+

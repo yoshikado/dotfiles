@@ -42,7 +42,11 @@ bind l select-pane -R
 # Vi-mode for copy mode
 setw -g mode-keys vi
 bind -T copy-mode-vi v send -X begin-selection
-bind -T copy-mode-vi y send -X copy-pipe-and-cancel "pbcopy" # Use "xclip -in -selection clipboard" on Linux
+{{- if eq .chezmoi.os "darwin" }}
+bind -T copy-mode-vi y send -X copy-pipe-and-cancel "pbcopy"
+{{- else }}
+bind -T copy-mode-vi y send -X copy-pipe-and-cancel "xclip -in -selection clipboard"
+{{- end }}
 
 # ==========================
 # Plugins & Theme
