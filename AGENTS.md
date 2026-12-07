@@ -18,8 +18,11 @@ This repo is being migrated from Ubuntu-only bash scripts to
 
 - Done: dotfiles (`.zshrc`, `.zprofile`, `.gitconfig`, `.vimrc`, `.tmux.conf`,
   Ghostty config) are chezmoi templates under `home/`.
-- Not done: package installation (Brewfile, winget, apt), fonts, and Windows
-  configs (PowerShell profile, Windows Terminal).
+- Done: macOS packages (`packages/Brewfile`, installed by
+  `home/.chezmoiscripts/darwin/run_onchange_before_10-install-packages.sh.tmpl`
+  without upgrading anything already installed).
+- Not done: Linux and Windows packages (apt, winget), and Windows configs
+  (PowerShell profile, Windows Terminal).
 - Legacy, Ubuntu-only files, to be replaced by `home/.chezmoiscripts/linux/`
   and then deleted: `configure_ubuntu.sh`, `ubuntu_install_packages.sh`,
   `_install-nerd-font.sh`, `files/.profile`. **`configure_ubuntu.sh` no longer
@@ -43,7 +46,8 @@ home/
   dot_*                        # files that become ~/.*  (add .tmpl if templated)
   dot_config/                  # becomes ~/.config/
   Documents/PowerShell/        # Windows PowerShell profile
-  .chezmoiscripts/{darwin,linux,windows}/   # run_once_ / run_onchange_ scripts
+  .chezmoiscripts/{darwin,linux,windows}/   # run_once_ / run_onchange_ scripts;
+                                            # .chezmoiignore limits each folder to its OS
 ```
 
 Template data available in every template: `.name`, `.email`, `.signing_key`

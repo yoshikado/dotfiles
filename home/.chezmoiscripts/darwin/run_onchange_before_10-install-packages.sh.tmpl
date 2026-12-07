@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Installs Homebrew (if missing) and the packages in packages/Brewfile.
+# chezmoi re-runs this script whenever the Brewfile changes:
+# Brewfile sha256: {{ joinPath .chezmoi.workingTree "packages/Brewfile" | include | sha256sum }}
+
+set -euo pipefail
+
+brewfile={{ joinPath .chezmoi.workingTree "packages/Brewfile" | quote }}
+
+# Find Homebrew, or install it on a fresh Mac.
+if ! command -v brew >/dev/null 2>&1; then
+  if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  else
+    echo "Installing Homebrew..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if [ -x /opt/homebrew/bin/brew ]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    else
+      eval "$(/usr/local/bin/brew shellenv)"
+    fi
+  fi
+fi
+
+# Install what is missing. Never upgrade or remove packages that are already
+# installed: upgrades stay a manual `brew upgrade`.
+if brew bundle check --file="$brewfile" >/dev/null 2>&1; then
+  echo "Homebrew packages: all installed."
+else
+  echo "Installing Homebrew packages from $brewfile..."
+  HOMEBREW_BUNDLE_NO_UPGRADE=1 brew bundle install --file="$brewfile" --no-upgrade
+fi
