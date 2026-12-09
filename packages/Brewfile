@@ -28,12 +28,16 @@ brew "jq"
 brew "kind"
 # Kubernetes command-line interface
 brew "kubernetes-cli"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
 # Tool for managing OCI containers and pods
 brew "podman"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Cross-shell prompt for astronauts
 brew "starship"
+# Parser generator tool (needed by nvim-treesitter to build parsers)
+brew "tree-sitter-cli"
 # Extremely fast Python package installer and resolver, written in Rust
 brew "uv"
 # Shell extension to navigate your filesystem faster

@@ -25,10 +25,12 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 # Install what is missing. Never upgrade or remove packages that are already
-# installed: upgrades stay a manual `brew upgrade`.
-if brew bundle check --file="$brewfile" >/dev/null 2>&1; then
+# installed: upgrades stay a manual `brew upgrade`. (Without --no-upgrade,
+# `check` also reports outdated packages as missing.)
+export HOMEBREW_BUNDLE_NO_UPGRADE=1
+if brew bundle check --no-upgrade --file="$brewfile" >/dev/null 2>&1; then
   echo "Homebrew packages: all installed."
 else
   echo "Installing Homebrew packages from $brewfile..."
-  HOMEBREW_BUNDLE_NO_UPGRADE=1 brew bundle install --file="$brewfile" --no-upgrade
+  brew bundle install --file="$brewfile" --no-upgrade
 fi

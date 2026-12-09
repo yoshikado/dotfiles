@@ -33,6 +33,11 @@ This repo is being migrated from Ubuntu-only bash scripts to
   Terminal profile and color scheme added as a JSON fragment (it does not
   overwrite the user's `settings.json`).
 - Not done: vim on Windows (`.vimrc` is skipped there for now).
+- Neovim config in `home/dot_config/nvim/`: started from kickstart.nvim, with
+  catppuccin, oil.nvim and the user's `.vimrc` options and keys. Plugins are
+  managed by `vim.pack` (built into Neovim 0.12); `nvim-pack-lock.json` pins
+  their versions and is committed. After updating plugins in nvim, copy the
+  lockfile back with `chezmoi re-add`. The old `.vimrc` stays in use for vim.
 - When you migrate a file, move it with `git mv` in the same change so that
   git history follows it.
 - Update this section as the migration progresses.
