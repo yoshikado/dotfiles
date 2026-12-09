@@ -334,6 +334,26 @@ do
     end,
   }
 
+  -- Side-by-side diff of all changed files, like VS Code's Source Control view.
+  -- In the file panel: <Tab>/<S-Tab> next/previous file, `-` stage/unstage, `S` stage all.
+  -- `:DiffviewOpen origin/dev` diffs the working tree against another branch.
+  vim.pack.add { gh 'sindrets/diffview.nvim' }
+  require('diffview').setup {}
+  vim.keymap.set('n', '<leader>gd', function()
+    if require('diffview.lib').get_current_view() then
+      vim.cmd 'DiffviewClose'
+    else
+      -- Opened from an oil buffer, diffview's new windows start out showing
+      -- oil, and oil warns "could not find parent window". Skip WinNew to avoid it.
+      local ei = vim.o.eventignore
+      vim.opt.eventignore:append 'WinNew'
+      pcall(vim.cmd, 'DiffviewOpen')
+      vim.o.eventignore = ei
+    end
+  end, { desc = '[G]it [D]iff view (toggle)' })
+  vim.keymap.set('n', '<leader>gh', '<cmd>DiffviewFileHistory %<CR>', { desc = '[G]it [H]istory of current file' })
+  vim.keymap.set('n', '<leader>gH', '<cmd>DiffviewFileHistory<CR>', { desc = '[G]it [H]istory of branch' })
+
   -- Useful plugin to show you pending keybinds.
   vim.pack.add { gh 'folke/which-key.nvim' }
   require('which-key').setup {
@@ -345,6 +365,7 @@ do
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
+      { '<leader>g', group = '[G]it' },
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
   }
@@ -507,7 +528,6 @@ do
   -- Same keys as fzf.vim in ~/.vimrc
   vim.keymap.set('n', '<C-p>', builtin.find_files, { desc = 'Find files' })
   vim.keymap.set('n', '<leader>b', builtin.buffers, { desc = 'Find existing [B]uffers' })
-  vim.keymap.set('n', '<leader>g', builtin.live_grep, { desc = '[G]rep across project' })
 
   -- Add Telescope-based LSP pickers when an LSP attaches to a buffer.
   -- If you later switch picker plugins, this is where to update these mappings.
