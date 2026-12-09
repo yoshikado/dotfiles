@@ -2,8 +2,13 @@
 
 # --- Environment Variables ---
 # Set the default editor for command-line tools (like git)
+{{- if eq .chezmoi.os "darwin" }}
+export EDITOR='nvim'
+export VISUAL='nvim'
+{{- else }}
 export EDITOR='vim'
 export VISUAL='vim'
+{{- end }}
 export PATH="$HOME/.local/bin:$PATH"
 {{- if eq .chezmoi.os "linux" }}
 export PATH=$PATH:/$HOME/go/bin
