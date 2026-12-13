@@ -3,13 +3,16 @@
 Personal dotfiles for macOS, Linux (Ubuntu) and Windows, managed with
 [chezmoi](https://www.chezmoi.io).
 
-> Migration in progress: macOS is done; Ubuntu and Windows are written but
+> Migration in progress: macOS and Windows are done; Ubuntu is written but
 > untested. See `AGENTS.md` for the current state.
 
 ## Set up a machine
 
-Install chezmoi (`brew install chezmoi`, `winget install twpayne.chezmoi`, or
-`sh -c "$(curl -fsLS get.chezmoi.io)"`), then:
+Install `git` and `chezmoi`, then initialize:
+
+- **macOS:** `brew install git chezmoi`
+- **Windows (PowerShell):** `winget install Git.Git twpayne.chezmoi` (open a new terminal afterwards so both are on `PATH`)
+- **Ubuntu:** `sudo apt update && sudo apt install -y git curl` and `sh -c "$(curl -fsLS get.chezmoi.io)"`
 
 ```sh
 # If this repo is already cloned to ~/dotfiles:
@@ -32,14 +35,26 @@ chezmoi apply    # write the files
 
 ### Windows notes
 
-- Run the commands above in PowerShell. chezmoi runs its own setup scripts
+- winget comes with "App Installer" from the Microsoft Store. Update it first
+  if `winget` is missing.
+- Run the setup commands above in PowerShell. chezmoi runs its own setup scripts
   with `-ExecutionPolicy Bypass`, but PowerShell only loads your profile if
   local scripts are allowed:
   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- winget comes with "App Installer" from the Microsoft Store. Update it first
-  if `winget` is missing.
-- In Windows Terminal, pick the new "PowerShell (dotfiles)" profile, or make it
-  the default in Settings.
+- **Git over SSH:** `chezmoi apply` sets
+  `core.sshCommand = C:/Windows/System32/OpenSSH/ssh.exe` (along with
+  `symlinks`, `fscache`, and `fsmonitor`) in `~/.gitconfig` so Git uses Windows'
+  native OpenSSH and `ssh-agent` (or 1Password SSH agent) instead of Git for
+  Windows' bundled MSYS2 `ssh`. If you clone over SSH *before* running
+  `chezmoi apply`, run
+  `git config --global core.sshCommand "C:/Windows/System32/OpenSSH/ssh.exe"`
+  first (or clone via HTTPS, then apply).
+- **Packages:** Common tools come from `packages/winget.txt`; work-only tools in
+  `packages/winget-work.txt` are installed only when `is_work_machine` is `true`.
+- **Windows Terminal:** Pick the new **"PowerShell (dotfiles)"** profile
+  (PowerShell 7, JetBrainsMono Nerd Font, Catppuccin Mocha) and make it the
+  default in Settings to enable PSReadLine inline autosuggestions and `fzf`
+  keybindings.
 
 ## Everyday use
 

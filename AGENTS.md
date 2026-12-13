@@ -26,13 +26,14 @@ This repo is being migrated from Ubuntu-only bash scripts to
   Syncthing and Tailscale repos, GNOME/fcitx5 settings, Nerd Fonts, vim and
   tmux plugins, zsh as login shell). Desktop-only parts are gated on
   `.is_desktop`, which `chezmoi init` asks for on Linux.
-- Done, **not yet tested on Windows**: winget packages from
+- Done: Windows setup with winget packages from
   `packages/winget*.txt` (work-only tools in `winget-work.txt` are gated on
   `.is_work_machine`), a shared PowerShell profile in
   `home/dot_config/powershell/profile.ps1` (loaded from the Documents profiles
-  by a script, because OneDrive may redirect Documents), and a Windows
-  Terminal profile and color scheme added as a JSON fragment (it does not
-  overwrite the user's `settings.json`).
+  by a script, because OneDrive may redirect Documents), Windows-specific Git
+  core settings in `home/dot_gitconfig.tmpl` (`nvim`, `sshCommand`, `symlinks`,
+  `fscache`, `fsmonitor`), and a Windows Terminal profile and color scheme added
+  as a JSON fragment (it does not overwrite the user's `settings.json`).
 - Windows uses Neovim (`Neovim.Neovim`, sharing `home/dot_config/nvim/` via
   `XDG_CONFIG_HOME`); `.vimrc` stays Unix-only.
 - Neovim config in `home/dot_config/nvim/`: started from kickstart.nvim, with

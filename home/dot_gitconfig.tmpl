@@ -12,6 +12,12 @@
   editor = vim
 {{- end }}
   autocrlf = input
+{{- if eq .chezmoi.os "windows" }}
+  symlinks = true
+  fscache = true
+  fsmonitor = true
+  sshCommand = C:/Windows/System32/OpenSSH/ssh.exe
+{{- end }}
 
 [init]
   # Set the default branch name to "main" for new repositories
