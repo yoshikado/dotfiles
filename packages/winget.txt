@@ -6,7 +6,7 @@ Microsoft.PowerShell
 Microsoft.WindowsTerminal
 Git.Git
 twpayne.chezmoi
-vim.vim
+Neovim.Neovim
 
 # --- Same command-line tools as the macOS Brewfile ---
 sharkdp.bat
@@ -18,16 +18,11 @@ GitHub.cli
 x-motemen.ghq
 charmbracelet.glow
 jqlang.jq
-Kubernetes.kind
-Kubernetes.kubectl
-RedHat.Podman
 BurntSushi.ripgrep.MSVC
 Starship.Starship
 astral-sh.uv
 ajeetdsouza.zoxide
-jdx.mise
 
 # --- Apps and fonts ---
-Microsoft.AzureCLI
 DEVCOM.JetBrainsMonoNerdFont
 Microsoft.VisualStudioCode

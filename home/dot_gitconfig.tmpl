@@ -6,7 +6,11 @@
 {{- end }}
 
 [core]
+{{- if eq .chezmoi.os "windows" }}
+  editor = nvim
+{{- else }}
   editor = vim
+{{- end }}
   autocrlf = input
 
 [init]

@@ -57,5 +57,5 @@ chezmoi re-add          # copy changes made directly in ~ back into the repo (no
   becomes `~/.zshrc`; `.tmpl` files can differ per OS.
 - `AGENTS.md`: instructions for AI coding agents (Claude Code, Antigravity).
 - `packages/`: package lists per OS (`Brewfile` for macOS, `apt*.txt` and
-  `snap*.txt` for Ubuntu, `winget.txt` for Windows), installed by the scripts
+  `snap*.txt` for Ubuntu, `winget*.txt` for Windows), installed by the scripts
   in `home/.chezmoiscripts/`.

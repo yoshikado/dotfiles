@@ -1,0 +1,6 @@
+# Windows packages installed only on work machines (is_work_machine = true).
+Kubernetes.kind
+Kubernetes.kubectl
+RedHat.Podman
+jdx.mise
+Microsoft.AzureCLI

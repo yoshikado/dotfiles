@@ -27,12 +27,14 @@ This repo is being migrated from Ubuntu-only bash scripts to
   tmux plugins, zsh as login shell). Desktop-only parts are gated on
   `.is_desktop`, which `chezmoi init` asks for on Linux.
 - Done, **not yet tested on Windows**: winget packages from
-  `packages/winget.txt`, a shared PowerShell profile in
+  `packages/winget*.txt` (work-only tools in `winget-work.txt` are gated on
+  `.is_work_machine`), a shared PowerShell profile in
   `home/dot_config/powershell/profile.ps1` (loaded from the Documents profiles
   by a script, because OneDrive may redirect Documents), and a Windows
   Terminal profile and color scheme added as a JSON fragment (it does not
   overwrite the user's `settings.json`).
-- Not done: vim on Windows (`.vimrc` is skipped there for now).
+- Windows uses Neovim (`Neovim.Neovim`, sharing `home/dot_config/nvim/` via
+  `XDG_CONFIG_HOME`); `.vimrc` stays Unix-only.
 - Neovim config in `home/dot_config/nvim/`: started from kickstart.nvim, with
   catppuccin, oil.nvim and the user's `.vimrc` options and keys. Plugins are
   managed by `vim.pack` (built into Neovim 0.12); `nvim-pack-lock.json` pins
@@ -49,7 +51,7 @@ as this one, `README.md`, `LICENSE` and `packages/` are never copied into `~`.
 
 ```
 .chezmoiroot                   # "home"
-packages/                      # Brewfile (macOS); apt*.txt, snap*.txt (Ubuntu); winget.txt (Windows)
+packages/                      # Brewfile (macOS); apt*.txt, snap*.txt (Ubuntu); winget*.txt (Windows)
 home/
   .chezmoi.toml.tmpl           # per-machine prompts: name, email, signing_key, is_work_machine
   .chezmoiignore               # decides which files go to which OS

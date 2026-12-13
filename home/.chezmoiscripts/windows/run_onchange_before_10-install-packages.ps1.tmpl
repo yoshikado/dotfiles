@@ -1,18 +1,30 @@
-# Installs the packages in packages/winget.txt that are not installed yet.
+# Installs the packages in packages/winget.txt (and packages/winget-work.txt on
+# work machines) that are not installed yet.
 # Never upgrades anything: upgrades stay a manual `winget upgrade`.
 # Written for Windows PowerShell 5.1, which is all a fresh Windows has.
-# chezmoi re-runs this script whenever the list changes:
-# winget.txt sha256: {{ joinPath .chezmoi.workingTree "packages" "winget.txt" | include | sha256sum }}
+# chezmoi re-runs this script whenever the active package lists change:
+{{- $pkg := joinPath .chezmoi.workingTree "packages" }}
+# winget.txt      {{ joinPath $pkg "winget.txt" | include | sha256sum }}
+{{- if .is_work_machine }}
+# winget-work.txt {{ joinPath $pkg "winget-work.txt" | include | sha256sum }}
+{{- end }}
 
-$listFile = '{{ joinPath .chezmoi.workingTree "packages" "winget.txt" }}'
+$listFiles = @(
+    '{{ joinPath $pkg "winget.txt" }}'
+{{- if .is_work_machine }}
+    '{{ joinPath $pkg "winget-work.txt" }}'
+{{- end }}
+)
 
 if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     throw "winget was not found. Install or update 'App Installer' from the Microsoft Store, then run 'chezmoi apply' again."
 }
 
-$ids = Get-Content -Path $listFile |
-    Where-Object { $_ -notmatch '^\s*(#|$)' } |
-    ForEach-Object { $_.Trim() }
+$ids = $listFiles | ForEach-Object {
+    Get-Content -Path $_ |
+        Where-Object { $_ -notmatch '^\s*(#|$)' } |
+        ForEach-Object { $_.Trim() }
+}
 
 $failed = @()
 foreach ($id in $ids) {
