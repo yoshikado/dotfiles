@@ -16,6 +16,8 @@ brew "fd"
 brew "fzf"
 # GitHub command-line tool
 brew "gh"
+# Git extension for versioning large files
+brew "git-lfs"
 # Remote repository management made easy
 brew "ghq"
 # Render markdown on the CLI

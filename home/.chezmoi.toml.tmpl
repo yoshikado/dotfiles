@@ -4,6 +4,10 @@
 {{- $email := promptStringOnce . "email" "Email address for git commits" -}}
 {{- $signingKey := promptStringOnce . "signing_key" "SSH public key for signing git commits (leave empty to disable signing)" -}}
 {{- $isWork := promptBoolOnce . "is_work_machine" "Is this a work machine (true/false)" -}}
+{{- $gheHost := "" -}}
+{{- if $isWork -}}
+{{-   $gheHost = promptStringOnce . "work_ghe_host" "Work GitHub Enterprise host, e.g. example.ghe.com (leave empty if none)" -}}
+{{- end -}}
 {{- $isDesktop := true -}}
 {{- if eq .chezmoi.os "linux" -}}
 {{-   $isDesktop = promptBoolOnce . "is_desktop" "Is this a desktop with a GUI (false for servers) (true/false)" -}}
@@ -18,6 +22,7 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
   email = {{ $email | quote }}
   signing_key = {{ $signingKey | quote }}
   is_work_machine = {{ $isWork }}
+  work_ghe_host = {{ $gheHost | quote }}
   is_desktop = {{ $isDesktop }}
 {{- if eq .chezmoi.os "windows" }}
 

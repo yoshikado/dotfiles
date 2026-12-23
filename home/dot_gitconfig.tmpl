@@ -30,7 +30,8 @@
   br = branch
   unstage = reset HEAD --
   # A prettier, more informative log
-  lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+  lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --all
+  #lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
 {{- if eq .chezmoi.os "linux" }}
 
 [pull]
@@ -43,12 +44,34 @@
 	format = ssh
 [commit]
 	gpgsign = true
+{{- /* macOS signs with git's default ssh-keygen */ -}}
+{{- if eq .chezmoi.os "linux" }}
 [gpg "ssh"]
-{{- if eq .chezmoi.os "darwin" }}
-	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
-{{- else if eq .chezmoi.os "linux" }}
 	program = /opt/1Password/op-ssh-sign
 {{- else if eq .chezmoi.os "windows" }}
+[gpg "ssh"]
 	program = {{ joinPath .chezmoi.homeDir "AppData/Local/1Password/app/8/op-ssh-sign.exe" | replace "\\" "/" }}
 {{- end }}
+{{- end }}
+{{- /* get, not .work_ghe_host: configs made before this prompt existed lack the key */ -}}
+{{- $ghe := get . "work_ghe_host" }}
+{{- if and .is_work_machine $ghe }}
+{{- $gh := "gh" }}
+{{- if eq .chezmoi.os "darwin" }}{{ $gh = "/opt/homebrew/bin/gh" }}{{ end }}
+{{- /* GHE.com SSH user is the enterprise name, the host's first label */}}
+[url "{{ $ghe | splitList "." | first }}@{{ $ghe }}:"]
+	insteadOf = git@{{ $ghe }}:
+[credential "https://{{ $ghe }}"]
+	helper = 
+	helper = !{{ $gh }} auth git-credential
+[credential "https://gist.{{ $ghe }}"]
+	helper = 
+	helper = !{{ $gh }} auth git-credential
+{{- end }}
+{{- if eq .chezmoi.os "darwin" }}
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
 {{- end }}
