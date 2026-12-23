@@ -53,6 +53,7 @@ as this one, `README.md`, `LICENSE` and `packages/` are never copied into `~`.
 ```
 .chezmoiroot                   # "home"
 packages/                      # Brewfile (macOS); apt*.txt, snap*.txt (Ubuntu); winget*.txt (Windows)
+remote/zshrc                   # minimal zshrc for servers; copied by hand, not managed by chezmoi
 home/
   .chezmoi.toml.tmpl           # per-machine prompts: name, email, signing_key, is_work_machine
   .chezmoiignore               # decides which files go to which OS

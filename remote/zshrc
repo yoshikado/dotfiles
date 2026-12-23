@@ -1,0 +1,51 @@
+# Minimal ~/.zshrc for remote servers: no plugins or extra tools needed.
+# Not managed by chezmoi. Install: scp remote/zshrc HOST:.zshrc
+
+# Ghostty's terminal type is often unknown on servers
+infocmp "$TERM" &>/dev/null || export TERM=xterm-256color
+
+export EDITOR=vim VISUAL=vim
+export PATH="$HOME/.local/bin:$PATH"
+
+# --- History ---
+HISTFILE=~/.zsh_history
+HISTSIZE=100000
+SAVEHIST=100000
+setopt SHARE_HISTORY HIST_IGNORE_SPACE HIST_SAVE_NO_DUPS HIST_FIND_NO_DUPS
+
+# --- Keys and completion ---
+bindkey -e # EDITOR=vim would otherwise switch zsh to vi keys
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+# Up/Down search history for what is already typed
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[OB' down-line-or-beginning-search
+
+# --- Aliases ---
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ls='ls --color=auto'
+alias ll='ls -alF'
+alias la='ls -A'
+alias g='git'
+alias gs='git status'
+alias gl='git log --oneline --graph --decorate'
+
+# Copy to the local clipboard over SSH (OSC 52): some-command | clip
+clip() { printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')"; }
+
+# --- Prompt: user@host in red, path, git branch ---
+autoload -Uz vcs_info
+precmd() { vcs_info }
+zstyle ':vcs_info:git:*' formats ' (%b)'
+setopt PROMPT_SUBST
+PROMPT='%F{red}%n@%m%f %F{blue}%~%f${vcs_info_msg_0_} %# '
+
+# Settings for this machine only
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local

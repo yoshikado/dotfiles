@@ -56,6 +56,17 @@ chezmoi apply    # write the files
   default in Settings to enable PSReadLine inline autosuggestions and `fzf`
   keybindings.
 
+## Remote servers
+
+For servers where chezmoi is too much, copy the standalone `remote/zshrc`. It
+needs only zsh. Back up the server's own file first, and put settings for that
+machine in `~/.zshrc.local`.
+
+```sh
+ssh HOST 'cp -n ~/.zshrc ~/.zshrc.orig'
+scp remote/zshrc HOST:.zshrc
+```
+
 ## Everyday use
 
 ```sh
