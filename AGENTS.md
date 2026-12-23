@@ -16,7 +16,7 @@ Personal dotfiles that set up a development environment with one command on:
 This repo is being migrated from Ubuntu-only bash scripts to
 [chezmoi](https://www.chezmoi.io).
 
-- Done: dotfiles (`.zshrc`, `.zprofile`, `.gitconfig`, `.vimrc`, `.tmux.conf`,
+- Done: dotfiles (`.zshrc`, `.bashrc`, `.zprofile`, `.gitconfig`, `.vimrc`, `.tmux.conf`,
   Ghostty config) are chezmoi templates under `home/`.
 - Done: macOS packages (`packages/Brewfile`, installed by
   `home/.chezmoiscripts/darwin/run_onchange_before_10-install-packages.sh.tmpl`

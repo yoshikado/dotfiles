@@ -21,6 +21,7 @@
 {{ if eq .chezmoi.os "windows" }}
 # Unix-only shell, terminal and editor setup. Windows gets its own in step 4.
 .zshrc
+.bashrc
 .zprofile
 .tmux.conf
 .tmux

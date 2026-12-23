@@ -1,0 +1,64 @@
+# ~/.bashrc
+# A lighter copy of ~/.zshrc, for the times bash is needed instead of zsh.
+
+# --- Environment Variables ---
+{{- if eq .chezmoi.os "darwin" }}
+export EDITOR='nvim'
+export VISUAL='nvim'
+{{- else }}
+export EDITOR='vim'
+export VISUAL='vim'
+{{- end }}
+export PATH="$HOME/.local/bin:$PATH"
+{{- if eq .chezmoi.os "linux" }}
+export PATH="$PATH:$HOME/go/bin"
+# Use bitwarden ssh agent
+export SSH_AUTH_SOCK="$HOME/snap/bitwarden/current/.bitwarden-ssh-agent.sock"
+{{- end }}
+
+# Everything below is for interactive shells only.
+[[ $- != *i* ]] && return
+
+# --- History ---
+HISTSIZE=1000000
+HISTFILESIZE=1000000
+# Skip duplicates and commands with a leading space
+HISTCONTROL=ignoreboth:erasedups
+# Append to the history file instead of overwriting it
+shopt -s histappend
+
+# --- Aliases ---
+alias ..="cd .."
+alias ...="cd ../.."
+
+alias g='git'
+alias ga='git add'
+alias gc='git commit -m'
+alias gs='git status'
+alias gp='git push'
+alias gl='git log --oneline --graph --decorate'
+alias gdiff='git diff --no-index'
+
+alias ls='ls --color=auto'
+alias ll='ls -alF'
+alias la='ls -A'
+{{- if eq .chezmoi.os "darwin" }}
+alias cat="bat"
+alias grep="rg"
+alias find="fd"
+alias top="btop"
+alias docker="podman"
+{{- else if eq .chezmoi.os "linux" }}
+alias update='sudo apt update && sudo apt upgrade -y'
+
+mkcd() {
+  mkdir -p "$1" && cd "$1" || return
+}
+{{- end }}
+
+# --- Tools ---
+command -v fzf >/dev/null && eval "$(fzf --bash)"
+command -v starship >/dev/null && eval "$(starship init bash)"
+{{- if eq .chezmoi.os "darwin" }}
+[ -x "{{ .chezmoi.homeDir }}/.local/bin/mise" ] && eval "$("{{ .chezmoi.homeDir }}/.local/bin/mise" activate bash)"
+{{- end }}

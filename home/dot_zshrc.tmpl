@@ -58,6 +58,7 @@ alias cat="bat"
 alias grep="rg"
 alias find="fd"
 alias top="btop"
+alias docker="podman"
 {{- else if eq .chezmoi.os "linux" }}
 alias update='sudo apt update && sudo apt upgrade -y'
 {{- end }}
