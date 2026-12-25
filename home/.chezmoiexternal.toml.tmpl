@@ -1,9 +1,37 @@
 # Third-party files chezmoi downloads and keeps up to date.
-# Replaces the manual `git clone` / `curl` steps of the old Ubuntu script.
-# Linux only for now: on macOS these would overwrite or add files in ~.
 {{- $distro := "" }}
 {{- if eq .chezmoi.os "linux" }}
 {{-   $distro = get .chezmoi.osRelease "id" | default "" }}
+{{- end }}
+
+# Agent skills installed into ~/.claude/skills on all OSes and shared with
+# Antigravity via ~/.gemini/config/skills.json on personal machines.
+{{- range list "archify" "archify-pr" }}
+
+[".claude/skills/{{ . }}"]
+  type = "archive"
+  url = "https://github.com/tt-a1i/archify/archive/refs/heads/main.tar.gz"
+  exact = true
+  stripComponents = 2
+  include = ["archify-main/{{ . }}/**"]
+  refreshPeriod = "168h"
+{{- end }}
+{{- $mattSkills := dict
+  "git-guardrails-claude-code" "misc"
+  "grill-me" "productivity"
+  "grilling" "productivity"
+  "handoff" "productivity"
+  "teach" "productivity"
+}}
+{{- range $name, $category := $mattSkills }}
+
+[".claude/skills/{{ $name }}"]
+  type = "archive"
+  url = "https://github.com/mattpocock/skills/archive/refs/heads/main.tar.gz"
+  exact = true
+  stripComponents = 4
+  include = ["skills-main/skills/{{ $category }}/{{ $name }}/**"]
+  refreshPeriod = "168h"
 {{- end }}
 
 {{ if eq .chezmoi.os "linux" -}}

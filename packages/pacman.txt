@@ -36,6 +36,9 @@ ghq
 glow
 
 # Development & system utilities
+mise
+nodejs
+npm
 uv
 tailscale
 syncthing

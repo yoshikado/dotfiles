@@ -51,7 +51,37 @@ the Antigravity desktop app, so install it manually:
 
 ---
 
-## 3. Workaround for Rotated / Misaligned Landscape Display (e.g., CHUWI MiniBook X)
+## 3. Claude Desktop (AUR)
+
+Claude Code (`claude`) is installed automatically by chezmoi via Anthropic's
+native installer (`~/.local/bin/claude`). Anthropic only publishes Claude
+Desktop for Linux as a Debian/Ubuntu `.deb`, so Arch official repos do not
+package it. Install the community-maintained `claude-desktop` package from the
+AUR (which repackages Anthropic's official `.deb`):
+
+- With an AUR helper (`yay` or `paru`):
+  ```sh
+  yay -S claude-desktop
+  ```
+- Or manually without an AUR helper (`base-devel` required):
+  ```sh
+  sudo pacman -S --needed base-devel
+  git clone https://aur.archlinux.org/claude-desktop.git /tmp/claude-desktop
+  cd /tmp/claude-desktop
+  makepkg -si
+  ```
+
+If you use Claude Desktop's local VM features (Cowork), ensure hardware
+virtualization is enabled in BIOS/UEFI and add your user to the `kvm` group
+(then log out and back in):
+
+```sh
+sudo usermod -aG kvm "$USER"
+```
+
+---
+
+## 4. Workaround for Rotated / Misaligned Landscape Display (e.g., CHUWI MiniBook X)
 
 Some compact laptops use a physically portrait-mounted panel (such as `DSI-1`
 `1200x1920`), which displays sideways at boot, login, and desktop unless rotated
@@ -124,7 +154,7 @@ hl.config({
 
 ---
 
-## 4. Fallback `linux-lts` Kernel with `systemd-boot` UKIs
+## 5. Fallback `linux-lts` Kernel with `systemd-boot` UKIs
 
 `packages/pacman.txt` installs `linux-lts` as a fallback kernel. On a UKI-based
 `systemd-boot` install (where `/boot/loader/entries/` is empty and UKIs live in
@@ -155,7 +185,7 @@ automatically with `/etc/kernel/cmdline` embedded.
 
 ---
 
-## 5. Japanese Input (`fcitx5` + Mozc)
+## 6. Japanese Input (`fcitx5` + Mozc)
 
 After logging back in with `fcitx5` running, open `fcitx5-configtool` (via
 `Super + R` or terminal) and add **Mozc** under Input Methods if it is not
@@ -163,7 +193,7 @@ already listed.
 
 ---
 
-## 6. Hyprland Keybinding Quick Reference
+## 7. Hyprland Keybinding Quick Reference
 
 | Shortcut | Action |
 |---|---|

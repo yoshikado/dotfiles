@@ -3,9 +3,12 @@
 build-essential
 curl
 git
+gnupg
 vim
 zsh
 jq
+nodejs
+npm
 unzip
 devscripts
 ipcalc

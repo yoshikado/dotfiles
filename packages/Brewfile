@@ -30,8 +30,12 @@ brew "jq"
 brew "kind"
 # Kubernetes command-line interface
 brew "kubernetes-cli"
+# Polyglot runtime manager (asdf rust clone)
+brew "mise"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
 # Tool for managing OCI containers and pods
 brew "podman"
 # Search tool like grep and The Silver Searcher
@@ -50,6 +54,10 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 # Microsoft Azure CLI 2.0
 cask "azure-cli"
+# Anthropic's official Claude AI desktop app
+cask "claude"
+# Terminal-based AI coding assistant
+cask "claude-code"
 # JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration

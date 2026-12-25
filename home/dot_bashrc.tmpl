@@ -85,4 +85,6 @@ command -v zoxide >/dev/null && eval "$(zoxide init bash)"
 command -v starship >/dev/null && eval "$(starship init bash)"
 {{- if eq .chezmoi.os "darwin" }}
 [ -x "{{ .chezmoi.homeDir }}/.local/bin/mise" ] && eval "$("{{ .chezmoi.homeDir }}/.local/bin/mise" activate bash)"
+{{- else if eq .chezmoi.os "linux" }}
+command -v mise >/dev/null && eval "$(mise activate bash)"
 {{- end }}

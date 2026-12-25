@@ -73,6 +73,10 @@ if grep -q GenuineIntel /proc/cpuinfo 2>/dev/null &&
   sudo systemctl enable --now thermald.service
 fi
 
+if [ ! -x "$HOME/.local/bin/claude" ] && ! command -v claude >/dev/null 2>&1; then
+  echo "Installing Claude Code..."
+  curl -fsSL https://claude.ai/install.sh | bash
+fi
 {{- if not .is_work_machine }}
 
 if [ ! -x "$HOME/.local/bin/agy" ] && ! command -v agy >/dev/null 2>&1; then
@@ -126,7 +130,7 @@ echo "Installing APT packages..."
 # shellcheck disable=SC2046 # one word per package
 sudo apt-get install -y $(read_list "$pkg_dir/apt.txt")
 
-# --- Third-party APT repositories (Syncthing, Tailscale) ---
+# --- Third-party APT repositories (Syncthing, Tailscale, mise) ---
 if [ ! -f /usr/share/keyrings/syncthing-archive-keyring.gpg ]; then
   curl -fsSL https://syncthing.net/release-key.gpg |
     sudo tee /usr/share/keyrings/syncthing-archive-keyring.gpg >/dev/null
@@ -139,9 +143,16 @@ if [ ! -f /usr/share/keyrings/tailscale-archive-keyring.gpg ]; then
   curl -fsSL "https://pkgs.tailscale.com/stable/ubuntu/${VERSION_CODENAME}.tailscale-keyring.list" |
     sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
 fi
+if [ ! -f /etc/apt/keyrings/mise-archive-keyring.gpg ] || [ ! -f /etc/apt/sources.list.d/mise.list ]; then
+  sudo install -dm 755 /etc/apt/keyrings
+  curl -fsSL https://mise.jdx.dev/gpg-key.pub |
+    sudo gpg --dearmor --yes -o /etc/apt/keyrings/mise-archive-keyring.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.gpg arch=$(dpkg --print-architecture)] https://mise.jdx.dev/deb stable main" |
+    sudo tee /etc/apt/sources.list.d/mise.list >/dev/null
+fi
 echo "Installing packages from third-party repositories..."
 sudo apt-get update
-sudo apt-get install -y syncthing tailscale
+sudo apt-get install -y syncthing tailscale mise
 
 # Start Syncthing for this user (no-op if already enabled and running)
 sudo systemctl enable --now "syncthing@${USER}.service"
@@ -178,6 +189,11 @@ if [ ! -d "$HOME/.fzf" ]; then
   git clone --depth 1 https://github.com/junegunn/fzf.git "$HOME/.fzf"
 fi
 "$HOME/.fzf/install" --key-bindings --completion --no-update-rc --no-bash --no-fish
+
+if [ ! -x "$HOME/.local/bin/claude" ] && ! command -v claude >/dev/null 2>&1; then
+  echo "Installing Claude Code..."
+  curl -fsSL https://claude.ai/install.sh | bash
+fi
 {{- if not .is_work_machine }}
 
 if [ ! -x "$HOME/.local/bin/agy" ] && ! command -v agy >/dev/null 2>&1; then
@@ -199,6 +215,23 @@ if [ "$is_desktop" = true ]; then
     curl -fsSL -o "$tmp/chrome.deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
     sudo apt-get install -y "$tmp/chrome.deb"
     rm -rf "$tmp"
+  fi
+
+  if ! dpkg -s claude-desktop >/dev/null 2>&1; then
+    case "$(dpkg --print-architecture)" in
+      amd64|arm64)
+        if [ ! -f /usr/share/keyrings/claude-desktop-archive-keyring.asc ] || [ ! -f /etc/apt/sources.list.d/claude-desktop.list ]; then
+          sudo mkdir -p /usr/share/keyrings
+          curl -fsSL https://downloads.claude.ai/claude-desktop/key.asc |
+            sudo tee /usr/share/keyrings/claude-desktop-archive-keyring.asc >/dev/null
+          echo "deb [signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" |
+            sudo tee /etc/apt/sources.list.d/claude-desktop.list >/dev/null
+        fi
+        echo "Installing Claude Desktop..."
+        sudo apt-get update
+        sudo apt-get install -y claude-desktop
+        ;;
+    esac
   fi
 {{- if not .is_work_machine }}
 

@@ -37,8 +37,9 @@ chezmoi apply    # write the files
 ### Arch Linux (Hyprland) notes
 
 See [manual/arch.md](manual/arch.md) for Arch-specific manual setup steps
-(Antigravity Desktop AppImage, rotated/misaligned landscape display workaround,
-`linux-lts` UKI setup, Japanese input, and Hyprland shortcuts).
+(Antigravity Desktop AppImage, Claude Desktop via AUR, rotated/misaligned
+landscape display workaround, `linux-lts` UKI setup, Japanese input, and
+Hyprland shortcuts).
 
 ### Windows notes
 
@@ -93,6 +94,7 @@ chezmoi re-add          # copy changes made directly in ~ back into the repo (no
 - `AGENTS.md`: instructions for AI coding agents (Claude Code, Antigravity).
 - `manual/`: per-OS manual setup and hardware workaround guides (see
   [manual/README.md](manual/README.md)).
-- `packages/`: package lists per OS (`Brewfile` for macOS, `pacman*.txt` for
-  Arch Linux, `apt*.txt` and `snap*.txt` for Ubuntu, `winget*.txt` for Windows),
+- `packages/`: package and plugin lists (`Brewfile` for macOS, `pacman*.txt`
+  for Arch Linux, `apt*.txt` and `snap*.txt` for Ubuntu, `winget*.txt` for
+  Windows, and `claude-plugins.txt` for Claude Code / Antigravity plugins),
   installed by the scripts in `home/.chezmoiscripts/`.

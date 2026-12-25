@@ -54,6 +54,11 @@
 AppData
 {{ end }}
 
+{{ if .is_work_machine }}
+# Antigravity is personal-only.
+.gemini
+{{ end }}
+
 # Each OS runs only its own setup scripts.
 {{ if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/darwin/**

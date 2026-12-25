@@ -50,6 +50,15 @@ This repo is being migrated from Ubuntu-only bash scripts to
   managed by `vim.pack` (built into Neovim 0.12); `nvim-pack-lock.json` pins
   their versions and is committed. After updating plugins in nvim, copy the
   lockfile back with `chezmoi re-add`. The old `.vimrc` stays in use for vim.
+- Done: AI coding agent tools, skills, and plugins across all OSes — Claude Code
+  and Claude Desktop (Brewfile / winget / Ubuntu apt + native installer / Arch
+  native installer + `manual/arch.md` for AUR), Antigravity on personal machines
+  only (`not .is_work_machine`), shared standalone skills in
+  `home/.chezmoiexternal.toml.tmpl` (`~/.claude/skills/`, exposed to Antigravity
+  via `home/dot_gemini/config/skills.json`), and user-scope plugins from
+  `packages/claude-plugins.txt` installed by
+  `run_onchange_after_60-agent-plugins.*` (and imported into `agy` on personal
+  machines).
 - When you migrate a file, move it with `git mv` in the same change so that
   git history follows it.
 - Update this section as the migration progresses.

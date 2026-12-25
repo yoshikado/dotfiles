@@ -1,0 +1,51 @@
+{{- $pluginsFile := joinPath .chezmoi.workingTree "packages/claude-plugins.txt" -}}
+#!/usr/bin/env bash
+# Installs Claude Code user-scope plugins from packages/claude-plugins.txt
+# (and imports them into Antigravity on personal machines).
+# Safe to re-run: already-registered marketplaces and installed plugins are skipped.
+# chezmoi re-runs this script whenever the plugin list changes:
+# claude-plugins.txt {{ include $pluginsFile | sha256sum }}
+
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+plugins_file={{ $pluginsFile | quote }}
+
+if command -v claude >/dev/null 2>&1; then
+  existing_marketplaces="$(claude plugin marketplace list 2>/dev/null || true)"
+  existing_plugins="$(claude plugin list --scope user 2>/dev/null || claude plugin list 2>/dev/null || true)"
+
+  while read -r plugin source || [ -n "${plugin:-}" ]; do
+    case "$plugin" in
+      ''|\#*) continue ;;
+    esac
+
+    marketplace="${plugin#*@}"
+    if [ -n "${source:-}" ] && ! grep -Fq "$marketplace" <<< "$existing_marketplaces"; then
+      echo "Adding Claude plugin marketplace: $source..."
+      if claude plugin marketplace add "$source"; then
+        existing_marketplaces="${existing_marketplaces}
+${marketplace}"
+      fi
+    fi
+
+    if grep -Fq "$plugin" <<< "$existing_plugins"; then
+      continue
+    fi
+
+    echo "Installing Claude plugin: $plugin..."
+    claude plugin install "$plugin" --scope user
+    existing_plugins="${existing_plugins}
+${plugin}"
+  done < "$plugins_file"
+else
+  echo "Claude Code not found on PATH; skipping Claude plugin installation."
+fi
+{{- if not .is_work_machine }}
+
+if command -v agy >/dev/null 2>&1; then
+  echo "Importing Claude Code plugins into Antigravity..."
+  agy plugin import claude || echo "Antigravity: plugin import finished with warnings."
+fi
+{{- end }}

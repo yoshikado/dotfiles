@@ -11,6 +11,7 @@ Neovim.Neovim
 # --- Same command-line tools as the macOS Brewfile ---
 sharkdp.bat
 aristocratos.btop4win
+Anthropic.ClaudeCode
 eza-community.eza
 sharkdp.fd
 junegunn.fzf
@@ -18,11 +19,14 @@ GitHub.cli
 x-motemen.ghq
 charmbracelet.glow
 jqlang.jq
+jdx.mise
+OpenJS.NodeJS.LTS
 BurntSushi.ripgrep.MSVC
 Starship.Starship
 astral-sh.uv
 ajeetdsouza.zoxide
 
 # --- Apps and fonts ---
+Anthropic.Claude
 DEVCOM.JetBrainsMonoNerdFont
 Microsoft.VisualStudioCode

@@ -2,5 +2,4 @@
 Kubernetes.kind
 Kubernetes.kubectl
 RedHat.Podman
-jdx.mise
 Microsoft.AzureCLI

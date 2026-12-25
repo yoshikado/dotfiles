@@ -156,4 +156,6 @@ eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
 {{- if eq .chezmoi.os "darwin" }}
 eval "$({{ .chezmoi.homeDir }}/.local/bin/mise activate zsh)"
+{{- else if eq .chezmoi.os "linux" }}
+command -v mise >/dev/null && eval "$(mise activate zsh)"
 {{- end }}

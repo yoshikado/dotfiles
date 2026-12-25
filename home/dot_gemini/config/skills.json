@@ -1,0 +1,8 @@
+{
+  "entries": [
+    {
+      "path": "~/.claude/skills",
+      "exclude": ["git-guardrails-claude-code"]
+    }
+  ]
+}

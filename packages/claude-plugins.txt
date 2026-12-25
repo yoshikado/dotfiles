@@ -1,0 +1,10 @@
+# Claude Code user-scope plugins, installed on all machines by
+# run_onchange_after_60-agent-plugins (and imported into Antigravity on
+# personal machines via `agy plugin import claude`).
+# Format: <plugin>@<marketplace> [marketplace-source]
+# Lines starting with # are ignored.
+superpowers@claude-plugins-official anthropics/claude-plugins-official
+security-guidance@claude-plugins-official anthropics/claude-plugins-official
+commit-commands@claude-plugins-official anthropics/claude-plugins-official
+ui-ux-pro-max@ui-ux-pro-max-skill nextlevelbuilder/ui-ux-pro-max-skill
+ponytail@ponytail DietrichGebert/ponytail
