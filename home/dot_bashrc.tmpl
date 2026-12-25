@@ -1,8 +1,12 @@
+{{- $distro := "" -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $distro = get .chezmoi.osRelease "id" | default "" -}}
+{{- end -}}
 # ~/.bashrc
 # A lighter copy of ~/.zshrc, for the times bash is needed instead of zsh.
 
 # --- Environment Variables ---
-{{- if eq .chezmoi.os "darwin" }}
+{{- if or (eq .chezmoi.os "darwin") (eq $distro "arch") }}
 export EDITOR='nvim'
 export VISUAL='nvim'
 {{- else }}
@@ -10,10 +14,13 @@ export EDITOR='vim'
 export VISUAL='vim'
 {{- end }}
 export PATH="$HOME/.local/bin:$PATH"
-{{- if eq .chezmoi.os "linux" }}
+{{- if and (eq .chezmoi.os "linux") (ne $distro "arch") }}
 export PATH="$PATH:$HOME/go/bin"
 # Use bitwarden ssh agent
 export SSH_AUTH_SOCK="$HOME/snap/bitwarden/current/.bitwarden-ssh-agent.sock"
+{{- else if and (eq $distro "arch") .is_desktop (not .is_work_machine) }}
+# Use Bitwarden SSH agent when running
+[ -S "$HOME/.bitwarden-ssh-agent.sock" ] && export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
 {{- end }}
 
 # Everything below is for interactive shells only.
@@ -48,6 +55,20 @@ alias grep="rg"
 alias find="fd"
 alias top="btop"
 alias docker="podman"
+{{- else if eq $distro "arch" }}
+alias vi="vim"
+alias ls="eza --icons=auto"
+alias ll="eza -lahgH --octal-permissions --git --icons=auto --group-directories-first --time-style=long-iso --classify=auto"
+alias la="eza -a --icons=auto"
+alias cat="bat"
+alias grep="rg"
+alias find="fd"
+alias top="btop"
+alias update='sudo pacman -Syu'
+
+mkcd() {
+  mkdir -p "$1" && cd "$1" || return
+}
 {{- else if eq .chezmoi.os "linux" }}
 alias update='sudo apt update && sudo apt upgrade -y'
 
@@ -58,6 +79,9 @@ mkcd() {
 
 # --- Tools ---
 command -v fzf >/dev/null && eval "$(fzf --bash)"
+{{- if eq $distro "arch" }}
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+{{- end }}
 command -v starship >/dev/null && eval "$(starship init bash)"
 {{- if eq .chezmoi.os "darwin" }}
 [ -x "{{ .chezmoi.homeDir }}/.local/bin/mise" ] && eval "$("{{ .chezmoi.homeDir }}/.local/bin/mise" activate bash)"

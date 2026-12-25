@@ -1,6 +1,10 @@
 # Third-party files chezmoi downloads and keeps up to date.
 # Replaces the manual `git clone` / `curl` steps of the old Ubuntu script.
 # Linux only for now: on macOS these would overwrite or add files in ~.
+{{- $distro := "" }}
+{{- if eq .chezmoi.os "linux" }}
+{{-   $distro = get .chezmoi.osRelease "id" | default "" }}
+{{- end }}
 
 {{ if eq .chezmoi.os "linux" -}}
 # vim-plug (plugins themselves are installed by running :PlugInstall in vim)
@@ -18,8 +22,8 @@
   pull.args = ["--ff-only"]
 {{- end }}
 
-{{ if eq .chezmoi.os "linux" -}}
-# zsh plugins (on macOS these come from Homebrew instead)
+{{ if and (eq .chezmoi.os "linux") (ne $distro "arch") -}}
+# zsh plugins (on macOS these come from Homebrew; on Arch from pacman)
 [".zsh/zsh-autosuggestions"]
   type = "git-repo"
   url = "https://github.com/zsh-users/zsh-autosuggestions.git"
@@ -35,8 +39,8 @@
   pull.args = ["--ff-only"]
 {{- end }}
 
-{{ if and (eq .chezmoi.os "linux") .is_desktop -}}
-# Nerd Fonts (on macOS the font comes from the Brewfile)
+{{ if and (eq .chezmoi.os "linux") (ne $distro "arch") .is_desktop -}}
+# Nerd Fonts (on macOS from Brewfile; on Arch from pacman)
 {{- $nerdFontsVersion := "3.4.0" }}
 {{- range list "JetBrainsMono" "Meslo" "Hack" "SpaceMono" "UbuntuMono" "UbuntuSans" }}
 [".local/share/fonts/NerdFonts/{{ . }}"]

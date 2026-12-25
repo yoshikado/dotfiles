@@ -1,8 +1,12 @@
+{{- $distro := "" -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $distro = get .chezmoi.osRelease "id" | default "" -}}
+{{- end -}}
 # ~/.zshrc
 
 # --- Environment Variables ---
 # Set the default editor for command-line tools (like git)
-{{- if eq .chezmoi.os "darwin" }}
+{{- if or (eq .chezmoi.os "darwin") (eq $distro "arch") }}
 export EDITOR='nvim'
 export VISUAL='nvim'
 {{- else }}
@@ -11,11 +15,18 @@ export VISUAL='vim'
 {{- end }}
 export PATH="$HOME/.local/bin:$PATH"
 {{- if eq .chezmoi.os "linux" }}
+{{- if ne $distro "arch" }}
 export PATH=$PATH:/$HOME/go/bin
+{{- end }}
 # Use ~~ as the trigger sequence instead of the default **
 export FZF_COMPLETION_TRIGGER='~~'
+{{- if ne $distro "arch" }}
 # Use bitwarden ssh agent
 export SSH_AUTH_SOCK=$HOME/snap/bitwarden/current/.bitwarden-ssh-agent.sock
+{{- else if and .is_desktop (not .is_work_machine) }}
+# Use Bitwarden SSH agent when running
+[ -S "$HOME/.bitwarden-ssh-agent.sock" ] && export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+{{- end }}
 {{- end }}
 # export ZSH_HIGHLIGHT_HIGHLIGHTERS_DIR=/opt/homebrew/share/zsh-syntax-highlighting/highlighters
 
@@ -59,6 +70,16 @@ alias grep="rg"
 alias find="fd"
 alias top="btop"
 alias docker="podman"
+{{- else if eq $distro "arch" }}
+alias vi="vim"
+alias ls="eza --icons=auto"
+alias ll="eza -lahgH --octal-permissions --git --icons=auto --group-directories-first --time-style=long-iso --classify=auto"
+alias la="eza -a --icons=auto"
+alias cat="bat"
+alias grep="rg"
+alias find="fd"
+alias top="btop"
+alias update='sudo pacman -Syu'
 {{- else if eq .chezmoi.os "linux" }}
 alias update='sudo apt update && sudo apt upgrade -y'
 {{- end }}
@@ -80,6 +101,7 @@ zle -N _fzf_cd_ghq
 mkcd() {
   mkdir -p "$1" && cd "$1"
 }
+{{- if ne $distro "arch" }}
 
 function command_not_found_handler() {
   # check because c-n-f could've been removed in the meantime
@@ -94,6 +116,7 @@ function command_not_found_handler() {
     return 127
   fi
 }
+{{- end }}
 
 {{- end }}
 
@@ -105,6 +128,10 @@ bindkey "^g" _fzf_cd_ghq
 source <(fzf --zsh)
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{- else if eq $distro "arch" }}
+source <(fzf --zsh)
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 {{- else if eq .chezmoi.os "linux" }}
 source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
 source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
@@ -112,7 +139,7 @@ source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 {{- end }}
 
 # --- Prompt Customization ---
-{{- if eq .chezmoi.os "darwin" }}
+{{- if or (eq .chezmoi.os "darwin") (eq $distro "arch") }}
 eval "$(zoxide init zsh)"
 {{- end }}
 eval "$(starship init zsh)"

@@ -1,0 +1,50 @@
+# Arch Linux official packages (core/extra), installed on every Arch machine.
+# One package per line; lines starting with # are ignored.
+
+# Core utilities & git
+curl
+git
+git-lfs
+github-cli
+jq
+less
+man-db
+pacman-contrib
+unzip
+
+# Shell & prompt
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+starship
+
+# Terminal multiplexer & editors
+tmux
+neovim
+vim
+tree-sitter-cli
+
+# Modern CLI workflow (matching macOS Brewfile)
+ripgrep
+fd
+bat
+eza
+fzf
+zoxide
+btop
+ghq
+glow
+
+# Development & system utilities
+uv
+tailscale
+syncthing
+sshuttle
+ipcalc
+lm_sensors
+linux-lts
+power-profiles-daemon
+thermald
+
+# Wayland clipboard (used by tmux copy mode and screenshots)
+wl-clipboard

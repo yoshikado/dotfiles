@@ -1,4 +1,8 @@
 # Paths here are target paths (relative to ~), and this file is a template.
+{{- $distro := "" }}
+{{- if eq .chezmoi.os "linux" }}
+{{-   $distro = get .chezmoi.osRelease "id" | default "" }}
+{{- end }}
 
 {{ if eq .chezmoi.os "darwin" }}
 # tmux is Linux only.
@@ -7,10 +11,23 @@
 {{ end }}
 
 {{ if eq .chezmoi.os "linux" }}
-# Ghostty is used on macOS only; Linux uses tmux.
+{{ if not (and (eq $distro "arch") .is_desktop) }}
+# Ghostty is used on macOS and Arch desktop; Ubuntu uses tmux in the default terminal.
 .config/ghostty
+{{ end }}
 # Homebrew setup is macOS only (an empty template would delete the file).
 .zprofile
+{{ end }}
+
+{{ if not (and (eq .chezmoi.os "linux") (eq $distro "arch") .is_desktop) }}
+# Hyprland and Waybar configs: Arch Linux desktops only.
+.config/hypr
+.config/waybar
+{{ end }}
+
+{{ if not (and (eq .chezmoi.os "linux") (eq $distro "arch") .is_desktop (not .is_work_machine)) }}
+# Generic Bitwarden SSH config: personal Arch desktops only (never overwrite existing ~/.ssh on other OSes).
+.ssh
 {{ end }}
 
 {{ if not (and (eq .chezmoi.os "linux") .is_desktop) }}

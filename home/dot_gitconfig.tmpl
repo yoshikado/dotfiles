@@ -1,3 +1,7 @@
+{{- $distro := "" -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $distro = get .chezmoi.osRelease "id" | default "" -}}
+{{- end -}}
 [user]
 	email = {{ .email }}
   name = {{ .name }}
@@ -6,7 +10,7 @@
 {{- end }}
 
 [core]
-{{- if eq .chezmoi.os "windows" }}
+{{- if or (eq .chezmoi.os "windows") (eq $distro "arch") }}
   editor = nvim
 {{- else }}
   editor = vim
@@ -44,8 +48,8 @@
 	format = ssh
 [commit]
 	gpgsign = true
-{{- /* macOS signs with git's default ssh-keygen */ -}}
-{{- if eq .chezmoi.os "linux" }}
+{{- /* macOS and Arch sign with git's default ssh-keygen */ -}}
+{{- if and (eq .chezmoi.os "linux") (ne $distro "arch") }}
 [gpg "ssh"]
 	program = /opt/1Password/op-ssh-sign
 {{- else if eq .chezmoi.os "windows" }}

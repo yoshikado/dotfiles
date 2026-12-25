@@ -1,0 +1,17 @@
+{{- $distro := "" -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $distro = get .chezmoi.osRelease "id" | default "" -}}
+{{- end -}}
+{{- if eq $distro "arch" -}}
+# fcitx5 input method for Qt and XWayland apps (read by the systemd user
+# session at login). GTK/Wayland apps use native text-input-v3 directly.
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+{{- else -}}
+# fcitx5 input method for GTK, Qt and X11 apps (read by the systemd user
+# session at login). Replaces the exports that used to live in ~/.profile.
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+INPUT_METHOD=fcitx
+{{- end }}

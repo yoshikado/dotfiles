@@ -1,0 +1,4 @@
+# Personal-only Windows packages, installed by winget when is_work_machine = false.
+# Find IDs with `winget search <name>`. Lines starting with # are ignored.
+
+Google.Antigravity

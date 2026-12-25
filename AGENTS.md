@@ -9,6 +9,7 @@ Personal dotfiles that set up a development environment with one command on:
 
 - **macOS** (primary machine)
 - **Windows**, native and without WSL
+- **Arch Linux** (Hyprland Wayland desktop)
 - **Ubuntu Linux** (legacy, still supported)
 
 ## Current state
@@ -21,14 +22,22 @@ This repo is being migrated from Ubuntu-only bash scripts to
 - Done: macOS packages (`packages/Brewfile`, installed by
   `home/.chezmoiscripts/darwin/run_onchange_before_10-install-packages.sh.tmpl`
   without upgrading anything already installed).
-- Done, **not yet tested on Ubuntu**: Linux setup in
+- Done: Arch Linux + Hyprland setup in `home/.chezmoiscripts/linux/`
+  (distro-branched via `.chezmoi.osRelease.id`), official packages in
+  `packages/pacman.txt` and `packages/pacman-desktop.txt`, Hyprland 0.57+ Lua
+  config (`home/dot_config/hypr/hyprland.lua`), `hypridle.conf`,
+  `hyprlock.conf`, `hyprpaper.conf`, Waybar (`home/dot_config/waybar/`),
+  Ghostty, Wayland `fcitx5` + `mozc`, and `wl-copy` in tmux. Machine-specific
+  display/touch overrides live outside the repo in `~/.config/hypr/local.lua`.
+- Done, **not yet tested on Ubuntu**: Ubuntu setup in
   `home/.chezmoiscripts/linux/` (apt/snap packages from `packages/*.txt`,
   Syncthing and Tailscale repos, GNOME/fcitx5 settings, Nerd Fonts, vim and
   tmux plugins, zsh as login shell). Desktop-only parts are gated on
   `.is_desktop`, which `chezmoi init` asks for on Linux.
 - Done: Windows setup with winget packages from
   `packages/winget*.txt` (work-only tools in `winget-work.txt` are gated on
-  `.is_work_machine`), a shared PowerShell profile in
+  `.is_work_machine`, personal-only apps like `Google.Antigravity` in
+  `winget-personal.txt` on `not .is_work_machine`), a shared PowerShell profile in
   `home/dot_config/powershell/profile.ps1` (loaded from the Documents profiles
   by a script, because OneDrive may redirect Documents), Windows-specific Git
   core settings in `home/dot_gitconfig.tmpl` (`nvim`, `sshCommand`, `symlinks`,
@@ -52,7 +61,8 @@ as this one, `README.md`, `LICENSE` and `packages/` are never copied into `~`.
 
 ```
 .chezmoiroot                   # "home"
-packages/                      # Brewfile (macOS); apt*.txt, snap*.txt (Ubuntu); winget*.txt (Windows)
+manual/                        # per-OS manual setup guides (e.g. manual/arch.md), not managed by chezmoi
+packages/                      # Brewfile (macOS); pacman*.txt (Arch); apt*.txt, snap*.txt (Ubuntu); winget*.txt (Windows)
 remote/zshrc                   # minimal zshrc for servers; copied by hand, not managed by chezmoi
 home/
   .chezmoi.toml.tmpl           # per-machine prompts: name, email, signing_key, is_work_machine
@@ -116,8 +126,8 @@ chezmoi naming rules: `dot_` becomes `.`, `private_` sets 0600/0700 permissions,
 - Package lists live in `packages/`, one file per package manager. Add a package
   by editing the list, not by adding commands to a script.
 - macOS uses Homebrew (`brew bundle --file=packages/Brewfile`).
-  Windows uses winget. Ubuntu uses apt, plus snap only when apt doesn't have
-  the package.
+  Windows uses winget. Arch Linux uses pacman (`packages/pacman*.txt`).
+  Ubuntu uses apt, plus snap only when apt doesn't have the package.
 - Avoid `curl | sh` installers when a package manager has the tool.
 
 ### Scripts

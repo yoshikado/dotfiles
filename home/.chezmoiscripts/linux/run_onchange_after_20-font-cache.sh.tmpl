@@ -1,4 +1,5 @@
-{{- if .is_desktop -}}
+{{- $distro := get .chezmoi.osRelease "id" | default "" -}}
+{{- if and .is_desktop (ne $distro "arch") -}}
 #!/usr/bin/env bash
 # Rebuild the font cache after chezmoi downloads Nerd Fonts
 # (see .chezmoiexternal.toml.tmpl). Re-runs when the font list changes:
@@ -6,6 +7,8 @@
 
 set -euo pipefail
 
-fc-cache -f "$HOME/.local/share/fonts" >/dev/null
-echo "Font cache: updated."
+if [ -d "$HOME/.local/share/fonts" ]; then
+  fc-cache -f "$HOME/.local/share/fonts" >/dev/null
+  echo "Font cache: updated."
+fi
 {{ end -}}

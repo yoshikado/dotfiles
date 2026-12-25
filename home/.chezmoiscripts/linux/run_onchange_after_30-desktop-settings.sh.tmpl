@@ -1,4 +1,18 @@
-{{- if .is_desktop -}}
+{{- $distro := get .chezmoi.osRelease "id" | default "" -}}
+{{- if and .is_desktop (eq $distro "arch") -}}
+#!/usr/bin/env bash
+# Arch/Hyprland desktop settings: prefer dark mode for GTK/portal apps.
+# Re-runs when this script changes.
+
+set -euo pipefail
+
+if command -v gsettings >/dev/null 2>&1; then
+  gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+  gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
+fi
+
+echo "Arch desktop settings: done."
+{{- else if .is_desktop -}}
 #!/usr/bin/env bash
 # GNOME desktop settings: Japanese input with fcitx5 and a plain black
 # background. Re-runs when this script changes.

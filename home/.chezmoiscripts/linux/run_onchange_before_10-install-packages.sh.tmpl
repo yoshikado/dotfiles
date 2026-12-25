@@ -1,8 +1,92 @@
+{{- $pkg := joinPath .chezmoi.workingTree "packages" -}}
+{{- $distro := get .chezmoi.osRelease "id" | default "" -}}
+{{- if eq $distro "arch" -}}
+#!/usr/bin/env bash
+# Installs Arch Linux packages from packages/pacman*.txt via pacman.
+# Safe to re-run: already-installed packages are skipped (--needed).
+# chezmoi re-runs this script whenever a package list changes:
+# pacman.txt         {{ joinPath $pkg "pacman.txt" | include | sha256sum }}
+# pacman-desktop.txt {{ joinPath $pkg "pacman-desktop.txt" | include | sha256sum }}
+
+set -euo pipefail
+
+pkg_dir={{ $pkg | quote }}
+is_desktop={{ .is_desktop }}
+
+read_list() {
+  grep -v -E '^[[:space:]]*(#|$)' "$1" || true
+}
+
+pkgs=()
+while IFS= read -r pkg; do
+  pkgs+=("$pkg")
+done < <(read_list "$pkg_dir/pacman.txt")
+
+if [ "$is_desktop" = true ]; then
+  while IFS= read -r pkg; do
+    pkgs+=("$pkg")
+  done < <(read_list "$pkg_dir/pacman-desktop.txt")
+fi
+
+if [ "${#pkgs[@]}" -gt 0 ]; then
+  echo "Updating system and installing Arch packages..."
+  sudo pacman -Syu --needed --noconfirm "${pkgs[@]}"
+fi
+
+if command -v syncthing >/dev/null 2>&1; then
+  sudo systemctl enable --now "syncthing@${USER}.service"
+fi
+
+if command -v tailscale >/dev/null 2>&1; then
+  # Tailscale MagicDNS integrates cleanly with NetworkManager via systemd-resolved.
+  resolved_changed=false
+  if systemctl cat systemd-resolved.service >/dev/null 2>&1; then
+    if ! systemctl is-enabled systemd-resolved.service >/dev/null 2>&1 ||
+      ! systemctl is-active systemd-resolved.service >/dev/null 2>&1; then
+      sudo systemctl enable --now systemd-resolved.service
+      resolved_changed=true
+    fi
+    if [ "$(readlink /etc/resolv.conf 2>/dev/null || true)" != "/run/systemd/resolve/stub-resolv.conf" ]; then
+      sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+      resolved_changed=true
+    fi
+    if [ "$resolved_changed" = true ] && systemctl is-active NetworkManager.service >/dev/null 2>&1; then
+      sudo systemctl restart NetworkManager.service
+    fi
+  fi
+  sudo systemctl enable --now tailscaled.service
+  if [ "$resolved_changed" = true ]; then
+    sudo systemctl restart tailscaled.service
+  fi
+fi
+
+if systemctl cat paccache.timer >/dev/null 2>&1; then
+  sudo systemctl enable --now paccache.timer
+fi
+
+if systemctl cat power-profiles-daemon.service >/dev/null 2>&1; then
+  sudo systemctl enable --now power-profiles-daemon.service
+fi
+
+if grep -q GenuineIntel /proc/cpuinfo 2>/dev/null &&
+  systemctl cat thermald.service >/dev/null 2>&1; then
+  sudo systemctl enable --now thermald.service
+fi
+
+{{- if not .is_work_machine }}
+
+if [ ! -x "$HOME/.local/bin/agy" ] && ! command -v agy >/dev/null 2>&1; then
+  echo "Installing Antigravity CLI..."
+  curl -fsSL https://antigravity.google/cli/install.sh | bash
+fi
+{{- end }}
+
+echo "Arch Linux packages: done."
+{{- else -}}
 #!/usr/bin/env bash
 # Installs Ubuntu packages from packages/*.txt, plus a few tools that are not
 # packaged. Safe to re-run: everything already installed is skipped.
 # chezmoi re-runs this script whenever a package list changes:
-{{- $pkg := joinPath .chezmoi.workingTree "packages" }}
 # apt.txt          {{ joinPath $pkg "apt.txt" | include | sha256sum }}
 # apt-desktop.txt  {{ joinPath $pkg "apt-desktop.txt" | include | sha256sum }}
 # snap.txt         {{ joinPath $pkg "snap.txt" | include | sha256sum }}
@@ -94,6 +178,13 @@ if [ ! -d "$HOME/.fzf" ]; then
   git clone --depth 1 https://github.com/junegunn/fzf.git "$HOME/.fzf"
 fi
 "$HOME/.fzf/install" --key-bindings --completion --no-update-rc --no-bash --no-fish
+{{- if not .is_work_machine }}
+
+if [ ! -x "$HOME/.local/bin/agy" ] && ! command -v agy >/dev/null 2>&1; then
+  echo "Installing Antigravity CLI..."
+  curl -fsSL https://antigravity.google/cli/install.sh | bash
+fi
+{{- end }}
 
 # --- Desktop only ---
 if [ "$is_desktop" = true ]; then
@@ -109,8 +200,24 @@ if [ "$is_desktop" = true ]; then
     sudo apt-get install -y "$tmp/chrome.deb"
     rm -rf "$tmp"
   fi
+{{- if not .is_work_machine }}
+
+  if ! dpkg -s antigravity-app >/dev/null 2>&1; then
+    if [ ! -f /etc/apt/keyrings/antigravity-repo-key.gpg ]; then
+      sudo mkdir -p /etc/apt/keyrings
+      curl -fsSL https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg |
+        sudo gpg --dearmor --yes -o /etc/apt/keyrings/antigravity-repo-key.gpg
+      echo "deb [signed-by=/etc/apt/keyrings/antigravity-repo-key.gpg] https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/ antigravity-app-debian main" |
+        sudo tee /etc/apt/sources.list.d/antigravity-app.list >/dev/null
+    fi
+    echo "Installing Antigravity App..."
+    sudo apt-get update
+    sudo apt-get install -y antigravity-app
+  fi
+{{- end }}
 fi
 
 # --- Clean-up ---
 sudo apt-get autoremove -y
 echo "Linux packages: done."
+{{- end }}

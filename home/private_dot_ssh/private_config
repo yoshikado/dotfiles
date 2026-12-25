@@ -1,0 +1,8 @@
+# Generic SSH config (no hostnames or secrets).
+# Put machine-local or private host entries in ~/.ssh/config.local (not managed by chezmoi).
+Include ~/.ssh/config.local
+
+Host *
+    IdentityAgent ~/.bitwarden-ssh-agent.sock
+    ServerAliveInterval 60
+    ServerAliveCountMax 3

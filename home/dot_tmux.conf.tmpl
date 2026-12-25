@@ -1,3 +1,7 @@
+{{- $distro := "" -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $distro = get .chezmoi.osRelease "id" | default "" -}}
+{{- end -}}
 # ==========================
 # General Settings
 # ==========================
@@ -44,6 +48,8 @@ setw -g mode-keys vi
 bind -T copy-mode-vi v send -X begin-selection
 {{- if eq .chezmoi.os "darwin" }}
 bind -T copy-mode-vi y send -X copy-pipe-and-cancel "pbcopy"
+{{- else if eq $distro "arch" }}
+bind -T copy-mode-vi y send -X copy-pipe-and-cancel "wl-copy"
 {{- else }}
 bind -T copy-mode-vi y send -X copy-pipe-and-cancel "xclip -in -selection clipboard"
 {{- end }}

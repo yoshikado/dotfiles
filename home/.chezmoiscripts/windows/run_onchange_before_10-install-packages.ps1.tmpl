@@ -1,18 +1,23 @@
-# Installs the packages in packages/winget.txt (and packages/winget-work.txt on
-# work machines) that are not installed yet.
+# Installs the packages in packages/winget.txt (plus packages/winget-work.txt on
+# work machines, or packages/winget-personal.txt on personal machines) that are
+# not installed yet.
 # Never upgrades anything: upgrades stay a manual `winget upgrade`.
 # Written for Windows PowerShell 5.1, which is all a fresh Windows has.
 # chezmoi re-runs this script whenever the active package lists change:
 {{- $pkg := joinPath .chezmoi.workingTree "packages" }}
-# winget.txt      {{ joinPath $pkg "winget.txt" | include | sha256sum }}
+# winget.txt          {{ joinPath $pkg "winget.txt" | include | sha256sum }}
 {{- if .is_work_machine }}
-# winget-work.txt {{ joinPath $pkg "winget-work.txt" | include | sha256sum }}
+# winget-work.txt     {{ joinPath $pkg "winget-work.txt" | include | sha256sum }}
+{{- else }}
+# winget-personal.txt {{ joinPath $pkg "winget-personal.txt" | include | sha256sum }}
 {{- end }}
 
 $listFiles = @(
     '{{ joinPath $pkg "winget.txt" }}'
 {{- if .is_work_machine }}
     '{{ joinPath $pkg "winget-work.txt" }}'
+{{- else }}
+    '{{ joinPath $pkg "winget-personal.txt" }}'
 {{- end }}
 )
 
@@ -44,4 +49,13 @@ if ($failed.Count -gt 0) {
     Write-Warning ("winget could not install: " + ($failed -join ', '))
     exit 1
 }
+{{- if not .is_work_machine }}
+
+$agyPath = Join-Path $env:USERPROFILE '.local\bin\agy.exe'
+if (-not (Get-Command agy -ErrorAction SilentlyContinue) -and -not (Test-Path $agyPath)) {
+    Write-Host "Installing Antigravity CLI..."
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Invoke-RestMethod -Uri 'https://antigravity.google/cli/install.ps1' | Invoke-Expression
+}
+{{- end }}
 Write-Host "Windows packages: all installed. Open a new terminal to pick up PATH changes."

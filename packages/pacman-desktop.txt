@@ -1,0 +1,30 @@
+# Arch Linux official desktop packages (extra), installed when is_desktop = true.
+# One package per line; lines starting with # are ignored.
+
+# Terminal, fonts & theme
+ghostty
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+adw-gtk-theme
+
+# Hyprland desktop essentials
+waybar
+hyprpaper
+hyprlock
+hypridle
+brightnessctl
+playerctl
+cliphist
+blueman
+
+# Japanese input (Wayland-native fcitx5 + mozc)
+fcitx5
+fcitx5-mozc
+fcitx5-configtool
+
+# Desktop apps & AppImage runtime
+bitwarden
+fuse2
+obsidian
