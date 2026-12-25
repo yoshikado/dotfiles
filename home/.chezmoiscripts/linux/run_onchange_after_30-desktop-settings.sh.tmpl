@@ -1,7 +1,7 @@
 {{- $distro := get .chezmoi.osRelease "id" | default "" -}}
 {{- if and .is_desktop (eq $distro "arch") -}}
 #!/usr/bin/env bash
-# Arch/Hyprland desktop settings: prefer dark mode for GTK/portal apps.
+# Arch/Hyprland desktop settings: GTK dark mode and power-button suspend.
 # Re-runs when this script changes.
 
 set -euo pipefail
@@ -9,6 +9,16 @@ set -euo pipefail
 if command -v gsettings >/dev/null 2>&1; then
   gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
   gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
+fi
+
+# Power button: suspend on short press instead of powering off.
+# Takes effect after reboot (restarting systemd-logind terminates the session).
+logind_conf="/etc/systemd/logind.conf.d/10-power-button.conf"
+desired_logind_conf=$'[Login]\nHandlePowerKey=suspend\nHandlePowerKeyLongPress=poweroff'
+if [ ! -f "$logind_conf" ] || [ "$(cat "$logind_conf" 2>/dev/null || true)" != "$desired_logind_conf" ]; then
+  sudo mkdir -p /etc/systemd/logind.conf.d
+  printf '%s\n' "$desired_logind_conf" | sudo tee "$logind_conf" >/dev/null
+  echo "Updated $logind_conf (reboot required for systemd-logind to apply)."
 fi
 
 echo "Arch desktop settings: done."
