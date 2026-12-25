@@ -121,6 +121,17 @@ function command_not_found_handler() {
 {{- end }}
 
 # --- Key bindings ---
+{{- if eq $distro "arch" }}
+# Use emacs line editing (EDITOR=nvim otherwise switches zsh to vi mode)
+bindkey -e
+bindkey "^[[1;5D" backward-word
+bindkey "^[[1;5C" forward-word
+bindkey "^[[5D" backward-word
+bindkey "^[[5C" forward-word
+bindkey "^[[H" beginning-of-line
+bindkey "^[[F" end-of-line
+bindkey "^[[3~" delete-char
+{{- end }}
 bindkey "^g" _fzf_cd_ghq
 
 # --- Sourcing Other Files ---
