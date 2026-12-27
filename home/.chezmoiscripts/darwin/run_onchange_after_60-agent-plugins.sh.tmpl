@@ -12,40 +12,44 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 plugins_file={{ $pluginsFile | quote }}
 
-if command -v claude >/dev/null 2>&1; then
-  existing_marketplaces="$(claude plugin marketplace list 2>/dev/null || true)"
-  existing_plugins="$(claude plugin list --scope user 2>/dev/null || claude plugin list 2>/dev/null || true)"
-
-  while read -r plugin source || [ -n "${plugin:-}" ]; do
-    case "$plugin" in
-      ''|\#*) continue ;;
-    esac
-
-    marketplace="${plugin#*@}"
-    if [ -n "${source:-}" ] && ! grep -Fq "$marketplace" <<< "$existing_marketplaces"; then
-      echo "Adding Claude plugin marketplace: $source..."
-      if claude plugin marketplace add "$source"; then
-        existing_marketplaces="${existing_marketplaces}
-${marketplace}"
-      fi
-    fi
-
-    if grep -Fq "$plugin" <<< "$existing_plugins"; then
-      continue
-    fi
-
-    echo "Installing Claude plugin: $plugin..."
-    claude plugin install "$plugin" --scope user
-    existing_plugins="${existing_plugins}
-${plugin}"
-  done < "$plugins_file"
-else
-  echo "Claude Code not found on PATH; skipping Claude plugin installation."
+if ! command -v claude >/dev/null 2>&1; then
+  echo "Claude Code not found on PATH; cannot install Claude plugins." >&2
+  exit 1
 fi
+
+existing_marketplaces="$(claude plugin marketplace list --json 2>/dev/null | jq -r '.[]? | .name' 2>/dev/null || true)"
+existing_plugins="$(claude plugin list --json 2>/dev/null | jq -r '.[]? | select(.scope == "user") | .id' 2>/dev/null || true)"
+
+while read -r plugin source || [ -n "${plugin:-}" ]; do
+  case "$plugin" in
+    ''|\#*) continue ;;
+  esac
+
+  marketplace="${plugin#*@}"
+  if [ -n "${source:-}" ] && ! grep -Fxq -- "$marketplace" <<< "$existing_marketplaces"; then
+    echo "Adding Claude plugin marketplace: $source..."
+    if claude plugin marketplace add "$source"; then
+      existing_marketplaces="${existing_marketplaces}
+${marketplace}"
+    fi
+  fi
+
+  if grep -Fxq -- "$plugin" <<< "$existing_plugins"; then
+    continue
+  fi
+
+  echo "Installing Claude plugin: $plugin..."
+  claude plugin install "$plugin" --scope user
+  existing_plugins="${existing_plugins}
+${plugin}"
+done < "$plugins_file"
 {{- if not .is_work_machine }}
 
 if command -v agy >/dev/null 2>&1; then
   echo "Importing Claude Code plugins into Antigravity..."
   agy plugin import claude || echo "Antigravity: plugin import finished with warnings."
+else
+  echo "Antigravity CLI (agy) not found on PATH; run 'agy plugin import claude' after installing it." >&2
+  exit 1
 fi
 {{- end }}

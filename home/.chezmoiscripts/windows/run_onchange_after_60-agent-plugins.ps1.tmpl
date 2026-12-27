@@ -18,49 +18,56 @@ foreach ($p in $extraPaths) {
 
 $pluginsFile = '{{ $pluginsFile }}'
 
-if (Get-Command claude -ErrorAction SilentlyContinue) {
-    $existingMarketplaces = (claude plugin marketplace list 2>$null | Out-String)
-    $existingPlugins = (claude plugin list --scope user 2>$null | Out-String)
-    if ($LASTEXITCODE -ne 0) {
-        $existingPlugins = (claude plugin list 2>$null | Out-String)
-    }
+if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
+    Write-Warning "Claude Code not found on PATH; cannot install Claude plugins."
+    exit 1
+}
 
-    $failed = @()
-    Get-Content -Path $pluginsFile |
-        Where-Object { $_ -notmatch '^\s*(#|$)' } |
-        ForEach-Object {
-            $parts = $_.Trim() -split '\s+'
-            $plugin = $parts[0]
-            $source = if ($parts.Length -gt 1) { $parts[1] } else { '' }
-            $marketplace = if ($plugin -match '@(.+)$') { $Matches[1] } else { '' }
+$existingMarketplaces = @()
+$rawMarketplaces = (claude plugin marketplace list --json 2>$null | Out-String)
+if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($rawMarketplaces)) {
+    $existingMarketplaces = @(($rawMarketplaces | ConvertFrom-Json) | ForEach-Object { $_.name })
+}
 
-            if ($source -and $marketplace -and ($existingMarketplaces -notlike "*$marketplace*")) {
-                Write-Host "Adding Claude plugin marketplace: $source..."
-                claude plugin marketplace add $source
-                if ($LASTEXITCODE -eq 0) {
-                    $existingMarketplaces = "$existingMarketplaces`n$marketplace"
-                }
-            }
+$existingPlugins = @()
+$rawPlugins = (claude plugin list --json 2>$null | Out-String)
+if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($rawPlugins)) {
+    $existingPlugins = @(($rawPlugins | ConvertFrom-Json) | Where-Object { $_.scope -eq 'user' } | ForEach-Object { $_.id })
+}
 
-            if ($existingPlugins -like "*$plugin*") {
-                return
-            }
+$failed = @()
+Get-Content -Path $pluginsFile |
+    Where-Object { $_ -notmatch '^\s*(#|$)' } |
+    ForEach-Object {
+        $parts = $_.Trim() -split '\s+'
+        $plugin = $parts[0]
+        $source = if ($parts.Length -gt 1) { $parts[1] } else { '' }
+        $marketplace = if ($plugin -match '@(.+)$') { $Matches[1] } else { '' }
 
-            Write-Host "Installing Claude plugin: $plugin..."
-            claude plugin install $plugin --scope user
+        if ($source -and $marketplace -and ($existingMarketplaces -cnotcontains $marketplace)) {
+            Write-Host "Adding Claude plugin marketplace: $source..."
+            claude plugin marketplace add $source
             if ($LASTEXITCODE -eq 0) {
-                $existingPlugins = "$existingPlugins`n$plugin"
-            } else {
-                $failed += $plugin
+                $existingMarketplaces += $marketplace
             }
         }
 
-    if ($failed.Count -gt 0) {
-        Write-Warning ("Could not install Claude plugins: " + ($failed -join ', '))
-        exit 1
+        if ($existingPlugins -ccontains $plugin) {
+            return
+        }
+
+        Write-Host "Installing Claude plugin: $plugin..."
+        claude plugin install $plugin --scope user
+        if ($LASTEXITCODE -eq 0) {
+            $existingPlugins += $plugin
+        } else {
+            $failed += $plugin
+        }
     }
-} else {
-    Write-Host "Claude Code not found on PATH; skipping Claude plugin installation."
+
+if ($failed.Count -gt 0) {
+    Write-Warning ("Could not install Claude plugins: " + ($failed -join ', '))
+    exit 1
 }
 {{- if not .is_work_machine }}
 
@@ -70,5 +77,8 @@ if (Get-Command agy -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "Antigravity: plugin import finished with warnings."
     }
+} else {
+    Write-Warning "Antigravity CLI (agy) not found on PATH; run 'agy plugin import claude' after installing it."
+    exit 1
 }
 {{- end }}

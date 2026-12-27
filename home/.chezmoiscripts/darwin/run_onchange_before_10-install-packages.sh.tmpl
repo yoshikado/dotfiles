@@ -34,3 +34,10 @@ else
   echo "Installing Homebrew packages from $brewfile..."
   brew bundle install --file="$brewfile" --no-upgrade
 fi
+{{- if not .is_work_machine }}
+
+if [ ! -x "$HOME/.local/bin/agy" ] && ! command -v agy >/dev/null 2>&1; then
+  echo "Installing Antigravity CLI..."
+  curl -fsSL https://antigravity.google/cli/install.sh | bash
+fi
+{{- end }}
