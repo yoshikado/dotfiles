@@ -1,0 +1,18 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $data := dict -}}
+{{- if not (empty (trim .chezmoi.stdin)) -}}
+{{-   $data = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- $script := joinPath .chezmoi.homeDir ".gemini/antigravity-cli/statusline.js" -}}
+{{- $cmd := printf "node '%s'" $script -}}
+{{- if eq .chezmoi.os "windows" -}}
+{{-   $cmd = printf "node %s" $script -}}
+{{- end -}}
+{{- $statusLine := dict
+  "type" "command"
+  "command" $cmd
+  "enabled" true
+  "stack_with_default" true
+-}}
+{{- $_ := set $data "statusLine" $statusLine -}}
+{{- $data | toPrettyJson "  " -}}
