@@ -24,6 +24,9 @@ set -g history-limit 10000
 # Super fast escape time (vital for Vim/Neovim users)
 set -s escape-time 0
 
+# Allow passthrough for modern terminal protocols (inline images, OSC notifications/clipboard)
+set -g allow-passthrough on
+
 # ==========================
 # Keybindings
 # ==========================
