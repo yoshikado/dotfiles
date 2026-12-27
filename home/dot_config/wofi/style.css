@@ -1,0 +1,82 @@
+/* Catppuccin Mocha compact launcher */
+
+* {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+}
+
+window {
+  margin: 0;
+  padding: 0;
+  border: 2px solid #cba6f7;
+  border-radius: 6px;
+  background-color: rgba(30, 30, 46, 0.96);
+  color: #cdd6f4;
+}
+
+#outer-box {
+  margin: 0;
+  padding: 10px;
+  border: none;
+  background-color: transparent;
+}
+
+#input {
+  margin: 0 0 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #45475a;
+  border-radius: 4px;
+  background-color: #313244;
+  color: #cdd6f4;
+  box-shadow: none;
+}
+
+#input:focus {
+  border-color: #cba6f7;
+  outline: none;
+}
+
+#input image {
+  color: #a6adc8;
+  margin-right: 6px;
+}
+
+#scroll {
+  margin: 0;
+  border: none;
+  background-color: transparent;
+}
+
+#inner-box {
+  margin: 0;
+  border: none;
+  background-color: transparent;
+}
+
+#entry {
+  margin: 1px 0;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #cdd6f4;
+}
+
+#entry:selected {
+  background-color: #313244;
+  outline: none;
+}
+
+#text {
+  margin: 0 6px;
+  color: #cdd6f4;
+}
+
+#entry:selected #text {
+  color: #cba6f7;
+  font-weight: 600;
+}
+
+#img {
+  margin-right: 6px;
+}

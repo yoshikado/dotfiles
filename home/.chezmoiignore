@@ -20,9 +20,11 @@
 {{ end }}
 
 {{ if not (and (eq .chezmoi.os "linux") (eq $distro "arch") .is_desktop) }}
-# Hyprland and Waybar configs: Arch Linux desktops only.
+# Hyprland desktop configs: Arch Linux desktops only.
 .config/hypr
 .config/waybar
+.config/wofi
+.config/dunst
 {{ end }}
 
 {{ if not (and (eq .chezmoi.os "linux") (eq $distro "arch") .is_desktop (not .is_work_machine)) }}

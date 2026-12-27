@@ -27,6 +27,7 @@ This repo is being migrated from Ubuntu-only bash scripts to
   `packages/pacman.txt` and `packages/pacman-desktop.txt`, Hyprland 0.57+ Lua
   config (`home/dot_config/hypr/hyprland.lua`), `hypridle.conf`,
   `hyprlock.conf`, `hyprpaper.conf`, Waybar (`home/dot_config/waybar/`),
+  Wofi (`home/dot_config/wofi/`), Dunst (`home/dot_config/dunst/`),
   Ghostty, Wayland `fcitx5` + `mozc`, and `wl-copy` in tmux. Machine-specific
   display/touch overrides live outside the repo in `~/.config/hypr/local.lua`.
 - Done, **not yet tested on Ubuntu**: Ubuntu setup in

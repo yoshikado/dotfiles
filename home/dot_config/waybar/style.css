@@ -43,6 +43,9 @@ window#waybar {
 }
 
 #tray,
+#cpu,
+#memory,
+#temperature,
 #network,
 #wireplumber,
 #backlight,
@@ -51,6 +54,41 @@ window#waybar {
   margin: 2px 1px;
   border-radius: 4px;
   background-color: #313244;
+  color: #cdd6f4;
+}
+
+#cpu {
+  color: #b4befe;
+}
+
+#memory {
+  color: #cba6f7;
+}
+
+#temperature {
+  color: #fab387;
+}
+
+#cpu.warning,
+#memory.warning,
+#temperature.warning {
+  color: #f9e2af;
+}
+
+#cpu.critical,
+#memory.critical,
+#temperature.critical {
+  background-color: #f38ba8;
+  color: #1e1e2e;
+}
+
+tooltip {
+  background-color: #1e1e2e;
+  border: 1px solid #45475a;
+  border-radius: 6px;
+}
+
+tooltip label {
   color: #cdd6f4;
 }
 
